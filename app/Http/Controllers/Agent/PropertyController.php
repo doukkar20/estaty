@@ -83,6 +83,10 @@ class PropertyController extends Controller
     }
     public function create(Request $request)
     {
+        if (!in_array($request->query('type'), ['residential', 'commercial'], true)) {
+            return redirect()->route('agent.property_management.type');
+        }
+
         $information = [];
         $language = Language::where('is_default', 1)->first();
         $languages = Language::get();
