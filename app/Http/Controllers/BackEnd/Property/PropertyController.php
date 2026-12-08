@@ -140,9 +140,16 @@ class PropertyController extends Controller
         $languages = Language::get();
         $information['languages'] = $languages;
         $information['vendors'] = Vendor::where('id', '!=', 0)->where('status', 1)->get();
-        $information['propertyCategories'] = PropertyCategory::where([['type', $request->type], ['status', 1]])->with(['categoryContent' => function ($q) use ($language) {
-            $q->where('language_id', $language->id);
-        }])->get();
+        $information['propertyCategories'] = PropertyCategory::where('type', $request->query('type'))
+            ->where('status', 1)
+            ->with(['categoryContents' => fn ($query) => $query->orderBy('id')])
+            ->orderBy('serial_number')
+            ->get()
+            ->each(function ($category) use ($language) {
+                $name = $category->categoryContents->firstWhere('language_id', $language->id)?->name;
+                $category->listing_name = filled($name) ? $name : $category->categoryContents->first(fn ($content) => filled($content->name))?->name;
+            })
+            ->filter(fn ($category) => filled($category->listing_name));
         $information['propertyCountries'] = Country::with(['countryContent' => function ($q) use ($language) {
             $q->where('language_id', $language->id);
         }])->get();

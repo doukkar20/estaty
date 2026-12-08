@@ -5,7 +5,7 @@
         'workspace' => __('Admin'),
         'displayName' => $authAdmin->first_name ?: $authAdmin->username,
         'description' => __('Your business at a glance. Manage your community and track activity in one place.'),
-        'actionUrl' => is_null($roleInfo) ? route('admin.property_management.create_property') : route('admin.edit_profile'),
+        'actionUrl' => is_null($roleInfo) ? route('admin.property_management.type') : route('admin.edit_profile'),
         'actionLabel' => is_null($roleInfo) ? __('Publish a property') : __('Edit profile'),
     ])
     @include('partials.rafa-quick-start', ['audience' => 'admin'])

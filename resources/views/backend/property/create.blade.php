@@ -141,16 +141,18 @@
                                     <div class="col-lg-3">
                                         <div class="form-group ">
                                             <label>{{ __('Category') }} *</label>
-                                            <select name="category_id" class="form-control category">
-                                                <option disabled selected>
-                                                    {{ __('Select a Category') }}
-                                                </option>
-
+                                            <select name="category_id" class="form-control category" required>
+                                                <option value="" disabled selected>{{ __('Select a Category') }}</option>
                                                 @foreach ($propertyCategories as $category)
-                                                    <option value="{{ $category->id }}">
-                                                        {{ $category->categoryContent->name }}</option>
+                                                    <option value="{{ $category->id }}">{{ $category->listing_name }}</option>
                                                 @endforeach
                                             </select>
+                                            @if ($propertyCategories->isEmpty())
+                                                <p class="text-warning mt-2 mb-0">
+                                                    {{ __('No active categories are available for this property type.') }}
+                                                    <a href="{{ route('admin.property_specification.categories') }}">{{ __('Manage Categories') }}</a>
+                                                </p>
+                                            @endif
                                         </div>
                                     </div>
                                     @if ($propertySettings->property_country_status == 1)
