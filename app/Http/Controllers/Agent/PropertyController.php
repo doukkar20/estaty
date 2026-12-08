@@ -251,7 +251,7 @@ class PropertyController extends Controller
                 $propertyContent->meta_description = $request[$language->code . '_meta_description'];
                 $propertyContent->save();
 
-                $label_datas = $request[$language->code . '_label'];
+                $label_datas = $request->input($language->code . '_label', []);
                 foreach ($label_datas as $key => $data) {
                     if (!empty($request[$language->code . '_value'][$key])) {
                         $property_specification = Spacification::where([['property_id', $property->id], ['key', $key]])->first();
@@ -411,7 +411,7 @@ class PropertyController extends Controller
                     $propertyContent->meta_description = $request[$language->code . '_meta_description'];
                     $propertyContent->save();
 
-                    $label_datas = $request[$language->code . '_label'];
+                    $label_datas = $request->input($language->code . '_label', []);
                     foreach ($label_datas as $key => $data) {
                         if (!empty($request[$language->code . '_value'][$key])) {
                             $property_specification = Spacification::where([['property_id', $property->id], ['key', $key]])->first();
