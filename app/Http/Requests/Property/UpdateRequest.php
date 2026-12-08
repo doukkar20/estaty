@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 
 class UpdateRequest extends FormRequest
 {
+    use HasOptionalListingTranslations;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -64,9 +66,10 @@ class UpdateRequest extends FormRequest
         $languages = Language::all();
 
         foreach ($languages as $language) {
-            $rules[$language->code . '_title'] = 'required|max:255';
-            $rules[$language->code . '_address'] = 'required';
-            $rules[$language->code . '_description'] = 'required|min:15';
+            $presence = $language->code === 'fr' ? 'required' : 'nullable';
+            $rules[$language->code . '_title'] = $presence . '|string|max:255';
+            $rules[$language->code . '_address'] = $presence . '|string';
+            $rules[$language->code . '_description'] = $presence . '|string|min:15';
             if ((Auth::guard('agent')->check() && Auth::guard('agent')->user()->vendor_id == 0)) {
                 $rules[$language->code . '_label'] = 'array';
             } else {

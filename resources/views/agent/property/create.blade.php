@@ -317,7 +317,7 @@
                                                         <div class="col-lg-12">
                                                             <div
                                                                 class="form-group {{ $language->direction == 1 ? 'rtl text-right' : '' }}">
-                                                                <label>{{ __('Title') }} *</label>
+                                                                <label>{{ __('Title') }} {{ $language->code === 'fr' ? '*' : '(' . __('Optional') . ')' }}</label>
                                                                 <input type="text" class="form-control"
                                                                     name="{{ $language->code }}_title"
                                                                     placeholder="Enter Title">
@@ -327,7 +327,7 @@
                                                         <div class="col-lg-12">
                                                             <div
                                                                 class="form-group {{ $language->direction == 1 ? 'rtl text-right' : '' }}">
-                                                                <label>{{ __('Address') . '*' }}</label>
+                                                                <label>{{ __('Address') }} {{ $language->code === 'fr' ? '*' : '(' . __('Optional') . ')' }}</label>
                                                                 <input type="text"
                                                                     name="{{ $language->code }}_address"
                                                                     class="form-control" placeholder="Enter Address">
@@ -339,7 +339,7 @@
                                                         <div class="col-lg-12">
                                                             <div
                                                                 class="form-group {{ $language->direction == 1 ? 'rtl text-right' : '' }}">
-                                                                <label>{{ __('Description') }} *</label>
+                                                                <label>{{ __('Description') }} {{ $language->code === 'fr' ? '*' : '(' . __('Optional') . ')' }}</label>
                                                                 <textarea id="{{ $language->code }}_description" class="form-control summernote"
                                                                     name="{{ $language->code }}_description" data-height="300"></textarea>
                                                             </div>

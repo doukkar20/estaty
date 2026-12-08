@@ -12,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PropertyStoreRequest extends FormRequest
 {
+    use HasOptionalListingTranslations;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -67,9 +69,10 @@ class PropertyStoreRequest extends FormRequest
         $languages = Language::all();
 
         foreach ($languages as $language) {
-            $rules[$language->code . '_title'] = 'required|max:255';
-            $rules[$language->code . '_address'] = 'required';
-            $rules[$language->code . '_description'] = 'required|min:15';
+            $presence = $language->code === 'fr' ? 'required' : 'nullable';
+            $rules[$language->code . '_title'] = $presence . '|string|max:255';
+            $rules[$language->code . '_address'] = $presence . '|string';
+            $rules[$language->code . '_description'] = $presence . '|string|min:15';
             if ($this->vendor_id != 0) {
                 $rules[$language->code . '_label'] = 'array|max:' . $vendorCurrentPackage->number_of_property_adittionl_specifications;
             }
