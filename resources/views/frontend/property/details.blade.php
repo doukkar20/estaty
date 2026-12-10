@@ -30,46 +30,55 @@
         <div class="container">
             <div class="row gx-xl-5">
                 <div class="col-lg-9 col-xl-8">
-                    <div class="product-single-gallery mb-40">
-                        <!-- Slider navigation buttons -->
-                        <div class="slider-navigation">
-                            <button type="button" title="Slide prev" class="slider-btn slider-btn-prev">
-                                <i class="fal fa-angle-left"></i>
-                            </button>
-                            <button type="button" title="Slide next" class="slider-btn slider-btn-next">
-                                <i class="fal fa-angle-right"></i>
-                            </button>
-                        </div>
-                        <div class="swiper product-single-slider">
-                            <div class="swiper-wrapper">
-                                @foreach ($sliders as $slider)
-                                    <div class="swiper-slide">
-                                        <figure class="radius-lg lazy-container ratio ratio-16-11">
-                                            <a href="{{ asset('assets/img/property/slider-images/' . $slider->image) }}"
-                                                class="lightbox-single">
-                                                <img class="lazyload" src="assets/images/placeholder.png"
-                                                    data-src="{{ asset('assets/img/property/slider-images/' . $slider->image) }}">
-                                            </a>
-                                        </figure>
-                                    </div>
-                                @endforeach
-
-                            </div>
-                        </div>
-
-                        <div class="swiper slider-thumbnails">
-                            <div class="swiper-wrapper">
-                                @foreach ($sliders as $slider)
-                                    <div class="swiper-slide">
-                                        <div class="thumbnail-img lazy-container radius-md ratio ratio-16-11">
-                                            <img class="lazyload" src="assets/images/placeholder.png"
-                                                data-src="{{ asset('assets/img/property/slider-images/' . $slider->image) }}">
+                    @php
+                        $galleryPhotos = $sliders->map(fn ($slide) => asset('assets/img/property/slider-images/' . $slide->image));
+                        if ($galleryPhotos->isEmpty() && $propertyContent->featured_image) {
+                            $galleryPhotos->push(asset('assets/img/property/featureds/' . $propertyContent->featured_image));
+                        }
+                    @endphp
+                    @if ($galleryPhotos->isNotEmpty())
+                        <div class="product-single-gallery rafa-property-gallery mb-40">
+                            <div class="swiper product-single-slider">
+                                <div class="swiper-wrapper">
+                                    @foreach ($galleryPhotos as $photo)
+                                        <div class="swiper-slide">
+                                            <figure class="lazy-container ratio ratio-16-11">
+                                                <a href="{{ $photo }}" class="lightbox-single"
+                                                    aria-label="{{ $propertyContent->title }} ? {{ $loop->iteration }}/{{ $loop->count }}">
+                                                    <img src="{{ $photo }}" alt="{{ $propertyContent->title }}"
+                                                        loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                                                </a>
+                                            </figure>
                                         </div>
+                                    @endforeach
+                                </div>
+                                @if ($galleryPhotos->count() > 1)
+                                    <div class="slider-navigation">
+                                        <button type="button" class="slider-btn slider-btn-prev" aria-label="{{ __('Previous photo') }}">
+                                            <i class="fal fa-angle-left" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="slider-btn slider-btn-next" aria-label="{{ __('Next photo') }}">
+                                            <i class="fal fa-angle-right" aria-hidden="true"></i>
+                                        </button>
                                     </div>
-                                @endforeach
+                                @endif
                             </div>
+
+                            @if ($galleryPhotos->count() > 1)
+                                <div class="swiper slider-thumbnails">
+                                    <div class="swiper-wrapper">
+                                        @foreach ($galleryPhotos as $photo)
+                                            <div class="swiper-slide">
+                                                <div class="thumbnail-img lazy-container ratio ratio-16-11">
+                                                    <img src="{{ $photo }}" alt="" loading="lazy" decoding="async">
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
-                    </div>
+                    @endif
                     <div class="product-single-details">
                         <div class="row">
                             <div class="col-md-8">

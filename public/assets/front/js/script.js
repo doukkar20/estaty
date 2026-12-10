@@ -534,7 +534,7 @@
 
     // Product single slider
     var proSingleThumbs = new Swiper(".slider-thumbnails", {
-        loop: true,
+        loop: false,
         spaceBetween: 20,
         slidesPerView: 3
     });
@@ -543,8 +543,8 @@
         spaceBetween: 30,
         // Navigation arrows
         navigation: {
-            nextEl: ".slider-btn-next",
-            prevEl: ".slider-btn-prev",
+            nextEl: ".product-single-slider .slider-btn-next",
+            prevEl: ".product-single-slider .slider-btn-prev",
         },
         thumbs: {
             swiper: proSingleThumbs,

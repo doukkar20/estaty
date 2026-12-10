@@ -26,7 +26,7 @@
 <script src="{{ asset('assets/front/js/vendors/masonry.pkgd.js') }}"></script>
 <script src="{{ asset('assets/front/js/vendors/imagesloaded.pkgd.js') }}"></script>
 <script src="{{ asset('/assets/js/floating-whatsapp.js') }}"></script>
-<script src="{{ asset('assets/front/js/script.js') }}?v=20261210-1"></script>
+<script src="{{ asset('assets/front/js/script.js') }}?v=20261210-2"></script>
 
 
 <script src="{{ asset('assets/js/jquery-syotimer.min.js') }}"></script>
