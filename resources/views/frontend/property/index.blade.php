@@ -427,7 +427,7 @@
                     </div>
                     <div class="row properties">
                         @forelse ($property_contents as $property_content)
-                            <x-property :property="$property_content" :animate="false" class="col-lg-4 col-md-6" />
+                            <x-property :property="$property_content" :animate="false" class="col-md-6" />
                         @empty
                             <div class="col-lg-12">
                                 <div class="rafa-results-empty"><i class="fas fa-search" aria-hidden="true"></i><h2>{{ __('No properties match your search yet') }}</h2><p>{{ __('Try another city or remove a filter. You can also contact us about your property search.') }}</p><div class="rafa-empty-actions"><a class="rafa-button rafa-button-primary" href="{{ route('frontend.properties') }}">{{ __('Reset filters') }}</a><a class="rafa-button" href="{{ route('contact') }}">{{ __('Contact us') }}</a></div></div>

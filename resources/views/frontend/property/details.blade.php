@@ -406,11 +406,11 @@
                         <div id="products" class="collapse show">
                             <div class="accordion-body p-0">
                                 @foreach ($relatedProperty as $property)
-                                    <div class="product-default product-inline mt-20">
+                                    <div class="product-default rafa-related-listing mt-20">
                                         <figure class="product-img">
                                             <a href="{{ route('frontend.property.details', $property->slug) }}"
-                                                class="lazy-container ratio ratio-1-1 radius-md">
-                                                <img class="lazyload" src="assets/images/placeholder.png"
+                                                class="lazy-container rafa-listing-photo" aria-label="{{ $property->title }}">
+                                                <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}" alt="" decoding="async"
                                                     data-src="{{ asset('assets/img/property/featureds/' . $property->featured_image) }}">
                                             </a>
                                         </figure>

@@ -394,7 +394,7 @@
                                 <div class="row">
                                     @forelse ($properties as $property)
                                         {{-- property component --}}
-                                        <x-property :property="$property" class="col-xxl-3 col-lg-4 col-sm-6" />
+                                        <x-property :property="$property" class="col-md-6 col-xl-4" />
                                     @empty
                                         <div class="p-3 text-center mb-30">
                                             <h3 class="mb-0"> {{ __('No Properties Found') }}</h3>
@@ -407,7 +407,7 @@
                                     @forelse ($properties as $property)
                                         @if ($property->purpose == 'rent')
                                             {{-- property component --}}
-                                            <x-property :property="$property" class="col-xxl-3 col-lg-4 col-sm-6" />
+                                            <x-property :property="$property" class="col-md-6 col-xl-4" />
                                         @endif
                                     @empty
                                         <div class=" p-3 text-center mb-30">
@@ -421,7 +421,7 @@
                                     @forelse ($properties as $property)
                                         @if ($property->purpose == 'sale')
                                             {{-- property component --}}
-                                            <x-property :property="$property" class="col-xxl-3 col-lg-4 col-sm-6" />
+                                            <x-property :property="$property" class="col-md-6 col-xl-4" />
                                         @endif
                                     @empty
                                         <div class=" p-3 text-center mb-30">

@@ -1,9 +1,11 @@
  <div {{ $attributes }}>
-     <div class="product-default radius-md mb-30" {{ $animation ? 'data-aos="fade-up" data-aos-delay="100"' : '' }}>
+     <div class="product-default rafa-listing-card radius-md mb-30" {{ $animation ? 'data-aos="fade-up" data-aos-delay="100"' : '' }}>
          <figure class="product-img">
              <a href="{{ route('frontend.property.details', ['slug' => $property->slug ?? $property->propertyContent->slug]) }}"
-                 class="lazy-container ratio ratio-1-1">
-                 <img class="lazyload" src="assets/images/placeholder.png"
+                 class="lazy-container rafa-listing-photo"
+                 aria-label="{{ $property->title ?? $property->propertyContent->title }}">
+                 <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}" alt=""
+                     decoding="async"
                      data-src="{{ asset('assets/img/property/featureds/' . $property->featured_image) }}">
              </a>
          </figure>
