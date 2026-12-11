@@ -197,8 +197,15 @@
                             </ul>
                         </div>
                     </div>
-                    <a class="rafa-button rafa-button-primary rafa-mobile-property-contact"
-                            href="#property-contact-form">{{ __('Send message') }}</a>
+                    @if (filled($basicInfo->contact_number))
+                        <div class="rafa-property-contact-bar">
+                            <a class="rafa-button rafa-button-primary"
+                                href="tel:{{ preg_replace('/[^\d+]/', '', $basicInfo->contact_number) }}">
+                                <i class="fal fa-phone" aria-hidden="true"></i>{{ __('Call Now') }}
+                            </a>
+                            <a class="rafa-button" href="#property-contact-card">{{ __('Contact Us') }}</a>
+                        </div>
+                    @endif
                     <div class="mb-20"></div>
                     <div class="product-desc mb-40">
                         <h3 class="mb-20">{{ __('Property Description') }}</h3>
@@ -276,129 +283,63 @@
             </div>
             <div class="col-lg-3 col-xl-4">
                 <aside class="sidebar-widget-area mb-10" data-aos="fade-up">
-                    <div class="widget widget-form radius-md mb-30">
-                        <div class="user mb-20">
-                            <div class="user-img">
-                                <div class="lazy-container ratio ratio-1-1 rounded-pill">
-                                    @if (!empty($agent))
-                                        <a href="{{ route('frontend.agent.details', ['username' => $agent->username]) }}">
-                                            <img class="lazyload" src="{{ asset('assets/img/blank-user.jpg') }}"
-                                                data-src="{{ $agent->image ? asset('assets/img/agents/' . $agent->image) : asset('assets/img/blank-user.jpg') }}">
-                                        </a>
-                                    @elseif(!empty($vendor))
-                                        <a
-                                            href="{{ route('frontend.vendor.details', ['username' => $vendor->username]) }}">
-                                            <img class="lazyload" src="{{ asset('assets/img/blank-user.jpg') }}"
-                                                data-src=" {{ $vendor->photo ? asset('assets/admin/img/vendor-photo/' . $vendor->photo) : asset('assets/img/blank-user.jpg') }}">
-                                        </a>
-                                    @else
-                                        <a
-                                            href="{{ route('frontend.vendor.details', ['username' => $admin->username, 'admin' => 'true']) }}">
-                                            <img class="lazyload" src="{{ asset('assets/img/blank-user.jpg') }}"
-                                                data-src=" {{ asset('assets/img/admins/' . $admin->image) }} ">
-                                        </a>
-                                    @endif
-
-                                </div>
-                            </div>
-                            <div class="user-info">
-                                <h4 class="mb-0">
-                                    <a @if (!empty($agent)) href="{{ route('frontend.agent.details', ['username' => $agent->username]) }}"> {{ $agent->agent_info?->first_name . ' ' . $agent->agent_info?->last_name }}
-                                            @elseif(!empty($vendor))
-                                             href="{{ route('frontend.vendor.details', ['username' => $vendor->username]) }}">   {{ $vendor->vendor_info?->name }}
-                                            @else
-                                              href="{{ route('frontend.vendor.details', ['username' => $admin->username, 'admin' => 'true']) }}">   {{ $admin->first_name . ' ' . $admin->last_name }} @endif
-                                        </a>
-                                </h4>
-                                <a class="d-block"
-                                    href="tel:@if (!empty($agent)) {{ $agent->phone }}
-                                        @elseif(!empty($vendor))
-                                            {{ $vendor->phone }}
-                                        @else
-                                            @if ($admin->show_contact_form && !empty($admin->phone))
-                                            {{ $admin->phone }} @endif
-                                        @endif">
-                                    @if (!empty($agent))
-                                        {{ $agent->phone }}
-                                    @elseif(!empty($vendor))
-                                        {{ $vendor->phone }}
-                                    @else
-                                        @if ($admin->show_contact_form && !empty($admin->phone))
-                                            {{ $admin->phone }}
-                                        @endif
-                                    @endif
-                                </a>
-                                <a
-                                    href="mailto:@if (!empty($agent)) {{ $agent->email }}
-                                        @elseif(!empty($vendor))
-                                            {{ $vendor->email }} @else {{ $admin->email }} @endif">
-                                    @if (!empty($agent))
-                                        {{ $agent->email }}
-                                    @elseif(!empty($vendor))
-                                        {{ $vendor->email }}
-                                    @else
-                                        @if ($admin->show_email_addresss)
-                                            {{ $admin->email }}
-                                        @endif
-                                    @endif
-                                </a>
-                            </div>
-                        </div>
-
-                        <form id="property-contact-form" action="{{ route('property_contact') }}" method="POST">
-                            @csrf
-                            @if (!empty($agent))
-                                <input type="hidden" name="vendor_id" value="{{ $agent->vendor_id }}">
-                                <input type="hidden" name="agent_id" value="{{ !empty($agent) ? $agent->id : '' }}">
-                            @elseif(!empty($vendor) && empty($agent))
-                                <input type="hidden" name="vendor_id" value="{{ $vendor->id }}">
-                            @else
-                                <input type="hidden" name="vendor_id" value="0">
+                    @php
+                        if (!empty($agent)) {
+                            $contactName = trim(($agent->agent_info?->first_name ?? '') . ' ' . ($agent->agent_info?->last_name ?? '')) ?: $agent->username;
+                            $contactProfile = route('frontend.agent.details', ['username' => $agent->username]);
+                            $contactPhoto = $agent->image ? 'assets/img/agents/' . $agent->image : 'assets/img/blank-user.jpg';
+                        } elseif (!empty($vendor)) {
+                            $contactName = $vendor->vendor_info?->name ?: $vendor->username;
+                            $contactProfile = route('frontend.vendor.details', ['username' => $vendor->username]);
+                            $contactPhoto = $vendor->photo ? 'assets/admin/img/vendor-photo/' . $vendor->photo : 'assets/img/blank-user.jpg';
+                        } else {
+                            $contactName = 'RAFAIMMOBILIER';
+                            $contactProfile = route('about_us');
+                            $contactPhoto = 'assets/img/rafa-team-owner.webp';
+                        }
+                        $whatsappNumber = preg_replace('/\D/', '', $basicInfo->contact_number ?? '');
+                        if (preg_match('/^0[67]\d{8}$/', $whatsappNumber)) {
+                            $whatsappNumber = '212' . substr($whatsappNumber, 1);
+                        }
+                        $whatsappMessage = __('Hello, I would like to learn more about this property or arrange a viewing.')
+                            . "\n\n" . $propertyContent->title . "\n" . route('frontend.property.details', $propertyContent->slug);
+                    @endphp
+                    <section id="property-contact-card" class="rafa-property-contact mb-30" aria-labelledby="property-contact-title">
+                        <a class="rafa-property-contact-profile" href="{{ $contactProfile }}">
+                            <img src="{{ asset($contactPhoto) }}" alt="" width="52" height="52" loading="lazy">
+                            <strong>{{ $contactName }}</strong>
+                        </a>
+                        <h2 id="property-contact-title">{{ __('Contact Us') }}</h2>
+                        @if ($whatsappNumber === '212663313248')
+                            <a class="rafa-property-whatsapp rafa-button rafa-button-primary"
+                                href="https://wa.me/{{ $whatsappNumber }}?text={{ rawurlencode($whatsappMessage) }}"
+                                target="_blank" rel="noopener">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                WhatsApp
+                            </a>
+                        @endif
+                        <ul class="rafa-property-contact-links" role="list">
+                            @if (filled($basicInfo->contact_number))
+                                <li>
+                                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $basicInfo->contact_number) }}">
+                                        <i class="fal fa-phone" aria-hidden="true"></i>
+                                        <bdi>{{ $basicInfo->contact_number }}</bdi>
+                                    </a>
+                                </li>
                             @endif
-                            <input type="hidden" name="property_id" value="{{ $propertyContent->propertyId }}">
-                            <div class="form-group mb-20">
-                                <input type="text" class="form-control" name="name"
-                                    placeholder="{{ __('Name') }}*" required value="{{ old('name') }}">
-                                @error('name')
-                                    <p class=" text-danger">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="form-group mb-20">
-                                <input type="email" class="form-control" required name="email"
-                                    placeholder="{{ __('Email Address') }}*" value="{{ old('email') }}">
-                                @error('email')
-                                    <p class=" text-danger">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="form-group mb-20">
-                                <input type="number" class="form-control" name="phone" required
-                                    value="{{ old('phone') }}" placeholder="{{ __('Phone Number') }}*">
-                                @error('phone')
-                                    <p class=" text-danger">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            <div class="form-group mb-20">
-                                <textarea name="message" id="message" class="form-control" cols="30" rows="8" required=""
-                                    data-error="Please enter your message" placeholder="{{ __('Message') }}...">{{ old('message') }}</textarea>
-
-                                @error('message')
-                                    <p class=" text-danger">{{ $message }}</p>
-                                @enderror
-                            </div>
-                            @if ($info->google_recaptcha_status == 1)
-                                <div class="form-group mb-30">
-                                    {!! NoCaptcha::renderJs() !!}
-                                    {!! NoCaptcha::display() !!}
-
-                                    @error('g-recaptcha-response')
-                                        <p class="mt-1 text-danger">{{ $message }}</p>
-                                    @enderror
-                                </div>
+                            @if (filled($basicInfo->email_address))
+                                <li>
+                                    <a href="mailto:{{ $basicInfo->email_address }}?subject={{ rawurlencode($propertyContent->title) }}&amp;body={{ rawurlencode(route('frontend.property.details', $propertyContent->slug)) }}">
+                                        <i class="fal fa-envelope" aria-hidden="true"></i>
+                                        <bdi>{{ $basicInfo->email_address }}</bdi>
+                                    </a>
+                                </li>
                             @endif
-                            <button type="submit"
-                                class="btn btn-md btn-primary w-100">{{ __('Send message') }}</button>
-                        </form>
-                    </div>
+                            @if (blank($basicInfo->contact_number) && blank($basicInfo->email_address))
+                                <li><a href="{{ route('contact') }}">{{ __('Contact Us') }}</a></li>
+                            @endif
+                        </ul>
+                    </section>
 
                     <div class="widget widget-recent radius-md mb-30 ">
                         <h3 class="title">

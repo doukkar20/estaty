@@ -48,7 +48,7 @@ class VendorController extends Controller
 
         $queryResult['pageHeading'] = $misc->getPageHeading($language);
 
-        $queryResult['recaptchaInfo'] = Basic::select('google_recaptcha_status')->first();
+        $queryResult['recaptchaInfo'] = Basic::select('google_recaptcha_status', 'vendor_email_verification', 'vendor_admin_approval')->first();
 
         $queryResult['bgImg'] = $misc->getBreadcrumb();
 
@@ -58,11 +58,14 @@ class VendorController extends Controller
     public function create(Request $request)
     {
         $rules = [
-            'username' => 'required|unique:vendors',
-            'email' => 'required|email|unique:vendors',
-            'name' => 'required',
-            'password' => 'required|confirmed|min:6',
+            'username' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/', Rule::notIn(['admin']), 'unique:vendors,username'],
+            'email' => 'required|email|max:255|unique:vendors,email',
+            'name' => 'required|string|max:255',
+            'password' => 'required|string|min:6',
         ];
+        if ($request->has('password_confirmation')) {
+            $rules['password'] .= '|confirmed';
+        }
 
         $info = Basic::select('google_recaptcha_status')->first();
         if ($info->google_recaptcha_status == 1) {
@@ -79,15 +82,17 @@ class VendorController extends Controller
         $validator = Validator::make($request->all(), $rules, $messages);
 
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator->errors())->withInput();
+            return back()->withErrors($validator)->withInput($request->only('name', 'email', 'username'));
         }
 
-        if ($request->username == 'admin') {
-            Session::flash('username_error', 'You can not use admin as a username!');
-            return redirect()->back();
+        $username = $request->input('username');
+        if (blank($username)) {
+            $prefix = substr(Str::slug($request->input('name')), 0, 40) ?: 'pro';
+            do {
+                $username = $prefix . '-' . Str::lower(Str::random(12));
+            } while (Vendor::where('username', $username)->exists());
         }
 
-        $in = $request->all();
         $setting = DB::table('basic_settings')->where('uniqid', 12345)->select('vendor_email_verification', 'vendor_admin_approval')->first();
 
         if ($setting->vendor_email_verification == 1) {
@@ -106,7 +111,7 @@ class VendorController extends Controller
 
             $link = '<a href=' . url("vendor/email/verify?token=" . $token) . '>Click Here</a>';
 
-            $mailBody = str_replace('{username}', $request->username, $mailBody);
+            $mailBody = str_replace('{username}', $username, $mailBody);
             $mailBody = str_replace('{verification_link}', $link, $mailBody);
             $mailBody = str_replace('{website_title}', $info->website_title, $mailBody);
 
@@ -148,40 +153,34 @@ class VendorController extends Controller
                         ->html($data['body'], 'text/html');
                 });
 
-                Session::flash('success', 'A verification mail has been sent to your email address');
             } catch (\Exception $e) {
-                Session::flash('message', 'Mail could not be sent!');
-                Session::flash('alert-type', 'error');
-                return redirect()->back();
+                return back()->with('error', 'Mail could not be sent!')
+                    ->withInput($request->only('name', 'email', 'username'));
             }
-
-            $in['status'] = 0;
-        } else {
-            Session::flash('success', 'Sign up successfully completed.Please Login Now');
-        }
-        if ($setting->vendor_admin_approval == 1) {
-            $in['status'] = 0;
         }
 
-        if ($setting->vendor_admin_approval == 0 && $setting->vendor_email_verification == 0) {
-            $in['status'] = 1;
-        }
+        $language = (new MiscellaneousController())->getLanguage();
+        DB::transaction(function () use ($request, $username, $setting, $language) {
+            $vendor = Vendor::create([
+                'username' => $username,
+                'email' => $request->input('email'),
+                'password' => Hash::make($request->input('password')),
+                'status' => $setting->vendor_admin_approval == 0 && $setting->vendor_email_verification == 0 ? 1 : 0,
+            ]);
 
-        $in['password'] = Hash::make($request->password);
-        $vendor = Vendor::create($in);
+            VendorInfo::create([
+                'vendor_id' => $vendor->id,
+                'language_id' => $language->id,
+                'name' => $request->input('name'),
+            ]);
+        });
 
-
-        $misc = new MiscellaneousController();
-
-        $language = $misc->getLanguage();
-
-        $in['language_id'] = $language->id;
-        $in['vendor_id'] = $vendor->id;
-        VendorInfo::create([
-            'vendor_id' => $vendor->id,
-            'language_id' => $language->id,
-            'name' => $request->name
-        ]);
+        $nextStep = match (true) {
+            $setting->vendor_email_verification == 1 => 'A verification mail has been sent to your email address',
+            $setting->vendor_admin_approval == 1 => 'Your account is awaiting approval.',
+            default => 'Account created. You can sign in with your email.',
+        };
+        Session::flash('success', $nextStep);
 
         return redirect()->route('vendor.login');
     }

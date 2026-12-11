@@ -5,15 +5,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="KreativDev">
-
-    <meta name="keywords" content="@yield('metaKeywords')">
-    <meta name="description" content="@yield('metaDescription')">
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <meta property="og:type" content="website">
-    @yield('og:tag')
-    {{-- title --}}
-    <title>@yield('pageHeading') {{ '| ' . $websiteInfo->website_title }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('frontend.partials.search-metadata')
     {{-- fav icon --}}
     <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/' . $websiteInfo->favicon) }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/img/' . $websiteInfo->favicon) }}">
@@ -21,7 +14,7 @@
     @include('frontend.partials.brand-colors')
     <link rel="stylesheet" href="{{ asset('assets/css/rafa-dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/rafa-home.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261211-8">
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261211-23">
 </head>
 
 

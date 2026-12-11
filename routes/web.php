@@ -17,6 +17,9 @@ Route::get('/change-language', 'FrontEnd\MiscellaneousController@changeLanguage'
 
 Route::post('/store-subscriber', 'FrontEnd\MiscellaneousController@storeSubscriber')->name('store_subscriber');
 
+Route::get('/robots.txt', 'FrontEnd\SearchController@robots')->name('search.robots');
+Route::get('/sitemap.xml', 'FrontEnd\SearchController@sitemap')->name('search.sitemap');
+
 Route::get('/offline', 'FrontEnd\HomeController@offline')->middleware('change.lang');
 
 Route::middleware('change.lang')->group(function () {

@@ -48,14 +48,14 @@
                 <div>
                     <h2>{{ __('Contact Us') }}</h2>
                     <ul class="rafa-footer-directory rafa-footer-contact" role="list">
-                        @if (filled($basicInfo->address))
-                            <li><i class="fal fa-map-marker-alt" aria-hidden="true"></i><span>{{ $basicInfo->address }}</span></li>
-                        @endif
                         @if (filled($basicInfo->contact_number))
-                            <li><i class="fal fa-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^\d+]/', '', $basicInfo->contact_number) }}">{{ $basicInfo->contact_number }}</a></li>
+                            <li><i class="fal fa-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^\d+]/', '', $basicInfo->contact_number) }}"><bdi>{{ $basicInfo->contact_number }}</bdi></a></li>
                         @endif
                         @if (filled($basicInfo->email_address))
-                            <li><i class="fal fa-envelope" aria-hidden="true"></i><a href="mailto:{{ $basicInfo->email_address }}">{{ $basicInfo->email_address }}</a></li>
+                            <li><i class="fal fa-envelope" aria-hidden="true"></i><a href="mailto:{{ $basicInfo->email_address }}"><bdi>{{ $basicInfo->email_address }}</bdi></a></li>
+                        @endif
+                        @if (filled($basicInfo->address))
+                            <li><i class="fal fa-map-marker-alt" aria-hidden="true"></i><span>{{ $basicInfo->address }}</span></li>
                         @endif
                     </ul>
                     <a class="rafa-footer-contact-button" href="{{ route('contact') }}">{{ __('Discuss my project') }}</a>

@@ -592,11 +592,11 @@
 }
 
 /* Public storefront on phones and small tablets */
-.rafa-mobile-property-contact {
+.rafa-property-contact-bar {
     display: none;
 }
 
-#property-contact-form {
+#property-contact-card {
     scroll-margin-block-start: 96px;
 }
 
@@ -666,10 +666,34 @@
         row-gap: 8px;
     }
 
-    .rafa-mobile-property-contact {
-        display: flex;
-        width: 100%;
-        margin-bottom: 22px;
+    .rafa-property-contact-bar {
+        display: grid;
+        position: fixed;
+        z-index: 800;
+        inset-inline: 0;
+        inset-block-end: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+        border-block-start: 1px solid var(--rx-line);
+        background: #fff;
+        box-shadow: 0 -4px 18px #102e4614;
+    }
+
+    .rafa-property-contact-bar .rafa-button {
+        padding-inline: 8px;
+    }
+
+    .rafa-frontend:has(.js-cookie-consent:not([style*="display: none"])) .rafa-property-contact-bar {
+        display: none;
+    }
+
+    .rafa-frontend:has(.rafa-property-contact-bar) {
+        padding-block-end: calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .rafa-frontend:has(.rafa-property-contact-bar) .go-top {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -1183,3 +1207,441 @@
 
 .rafa-listing-map .leaflet-control-attribution a { display: inline !important; }
 .rafa-listing-map .leaflet-bar a { display: block !important; }
+
+/* Contact and project search */
+.rafa-contact-grid {
+    display: grid;
+    align-items: start;
+    gap: clamp(16px, 3vw, 30px);
+}
+
+.rafa-contact-sidebar,
+.rafa-contact-form-panel {
+    padding: clamp(19px, 4vw, 36px);
+    border-radius: 14px;
+}
+
+.rafa-contact-sidebar {
+    background: var(--rx-ink);
+    color: #d8e5ed;
+    border-inline-start: 3px solid var(--rx-gold);
+}
+
+.rafa-contact-sidebar h2,
+.rafa-contact-sidebar a {
+    color: #fff;
+}
+
+.rafa-contact-sidebar p {
+    color: inherit;
+}
+
+.rafa-contact-sidebar .rafa-location-map {
+    margin: 16px 0 0;
+    color: var(--rx-ink);
+}
+
+.rafa-contact-sidebar .rafa-location-map a {
+    color: var(--color-primary);
+}
+
+.rafa-contact-details {
+    display: grid;
+    gap: 9px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rafa-contact-details li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    overflow-wrap: anywhere;
+}
+
+.rafa-contact-details i {
+    color: #e1be79;
+}
+
+.rafa-contact-form-panel {
+    border: 1px solid var(--rx-line);
+    background: #fff;
+}
+
+.rafa-contact-form-panel h2 {
+    margin-bottom: 20px;
+}
+
+.rafa-contact-page .rafa-contact-form-panel #contactForm {
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.rafa-projects-page {
+    padding-block: clamp(24px, 5vw, 58px);
+}
+
+.rafa-project-search {
+    display: grid;
+    align-items: end;
+    gap: 13px;
+    margin-bottom: clamp(18px, 3vw, 30px);
+    padding: clamp(16px, 3vw, 25px);
+    border: 1px solid var(--rx-line);
+    border-radius: 12px;
+    background: var(--rx-paper);
+}
+
+.rafa-project-search label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 650;
+}
+
+.rafa-project-search :is(input, select) {
+    min-height: 50px;
+    width: 100%;
+    background-color: #fff;
+}
+
+.rafa-project-empty {
+    padding: clamp(24px, 5vw, 50px);
+    border: 1px solid var(--rx-line);
+    border-inline-start: 3px solid var(--rx-gold);
+    border-radius: 10px;
+}
+
+.rafa-project-empty h2 {
+    color: var(--rx-ink);
+    font-size: clamp(24px, 3vw, 32px);
+}
+
+.rafa-project-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+    .rafa-contact-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); }
+    .rafa-project-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+    .rafa-project-search { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+}
+
+/* Direct agency contact */
+.rafa-contact-details .rafa-contact-method {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 62px;
+    padding: 10px 13px;
+    border: 1px solid #668092;
+    border-radius: 8px;
+}
+
+.rafa-contact-method > span {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.rafa-contact-method > span > span {
+    color: #d8e5ed;
+    font-size: 13px;
+}
+
+.rafa-contact-method strong {
+    color: #fff;
+    font-size: clamp(14px, 1.7vw, 17px);
+    overflow-wrap: anywhere;
+}
+
+.rafa-contact-details .rafa-contact-method:is(:hover, :focus-visible) {
+    border-color: #f4d99c;
+    background: #173e58;
+}
+
+.rafa-contact-details .rafa-contact-address {
+    padding: 7px 13px;
+}
+
+.rafa-footer-contact a[href^="tel:"],
+.rafa-footer-contact a[href^="mailto:"] {
+    font-weight: 650;
+}
+
+/* Contact on property details */
+.rafa-property-contact {
+    padding: clamp(15px, 2.4vw, 24px);
+    border: 1px solid var(--rx-line);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.rafa-property-contact-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--rx-ink);
+    font-size: 14px;
+}
+
+.rafa-property-contact-profile img {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 23%;
+}
+
+.rafa-property-contact h2 {
+    margin: 14px 0 12px;
+    color: var(--rx-ink);
+    font-size: 21px;
+}
+
+.rafa-property-whatsapp {
+    width: 100%;
+    min-height: 44px;
+}
+
+.rafa-property-whatsapp i {
+    font-size: 18px;
+}
+
+.rafa-property-contact-links {
+    margin: 9px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rafa-property-contact-links li + li {
+    border-block-start: 1px solid var(--rx-line);
+}
+
+.rafa-property-contact-links a {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--rx-ink);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.rafa-property-contact-links i {
+    color: var(--color-primary);
+}
+
+.rafa-property-contact-links a:hover bdi {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Motion for browsing, with opt-out */
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-frontend .rafa-interior-heading h1 {
+        animation: rafa-content-arrival 350ms ease-out both;
+    }
+
+    .rafa-frontend :is(.rafa-listing-map summary, .rafa-footer-contact-button, .rafa-property-whatsapp, .rafa-project-search button) {
+        transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .rafa-frontend :is(.rafa-city-link, .rafa-property-contact-profile, .rafa-category-link) {
+            transition: transform 180ms ease, color 180ms ease;
+        }
+
+        .rafa-frontend :is(.rafa-city-link, .rafa-property-contact-profile):hover {
+            transform: translateY(-2px);
+        }
+    }
+
+    @supports (animation-timeline: view()) {
+        .rafa-frontend :is(.rafa-home-about-photo, .rafa-project-empty, .rafa-location-heading, .rafa-footer-main) {
+            animation: rafa-content-arrival linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 32%;
+        }
+    }
+}
+
+/* Professional account creation */
+.rafa-pro-signup {
+    display: grid;
+    align-items: start;
+    gap: clamp(20px, 5vw, 64px);
+    padding-block: clamp(25px, 6vw, 72px);
+}
+
+.rafa-pro-signup-intro {
+    padding: clamp(17px, 3vw, 32px);
+    border-inline-start: 3px solid var(--rx-gold);
+    color: var(--rx-ink);
+    background: var(--rx-paper);
+}
+
+.rafa-pro-signup-intro h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4.8vw, 49px);
+    line-height: 1.1;
+}
+
+.rafa-frontend:not([dir="rtl"]) .rafa-pro-signup-intro h1 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.rafa-pro-signup-intro p {
+    margin: 0;
+    max-width: 40ch;
+}
+
+.rafa-pro-signup-form {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    padding: clamp(16px, 3vw, 32px);
+    border: 1px solid var(--rx-line);
+    border-radius: 12px;
+}
+
+.rafa-pro-signup-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--rx-ink);
+    font-weight: 650;
+}
+
+.rafa-pro-signup-field :is(input, button) {
+    min-height: 46px;
+}
+
+.rafa-pro-signup-field p {
+    margin: 5px 0 0;
+    color: var(--rx-muted);
+    font-size: 14px;
+}
+
+.rafa-pro-signup-password {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.rafa-pro-signup-password input {
+    min-width: 0;
+}
+
+.rafa-pro-password-toggle {
+    padding: 0 12px;
+    border: 1px solid var(--rx-line);
+    border-radius: 6px;
+    color: var(--color-primary);
+    background: var(--rx-paper);
+    font-weight: 650;
+}
+
+.rafa-pro-signup-form .rafa-pro-signup-login {
+    text-align: center;
+    margin: 0;
+}
+
+.rafa-pro-signup-login a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+    .rafa-pro-signup {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+}
+
+/* Branded professional registration */
+.rafa-pro-signup {
+    max-width: 1060px;
+    align-items: stretch;
+    gap: 0;
+    padding-block: clamp(24px, 5vw, 62px);
+}
+
+.rafa-pro-signup-intro {
+    padding: clamp(20px, 4vw, 42px);
+    border-radius: 14px 14px 0 0;
+    background: var(--rx-ink);
+    color: #fff;
+}
+
+.rafa-pro-signup-intro h1 {
+    max-width: 15ch;
+    color: #fff;
+}
+
+.rafa-pro-signup-intro p {
+    color: #dce8ef;
+}
+
+.rafa-pro-signup-form {
+    padding: clamp(20px, 3.4vw, 38px);
+    border-radius: 0 0 14px 14px;
+    background: #fff;
+    box-shadow: 0 9px 28px #102e460b;
+}
+
+.rafa-pro-signup-field .form-control {
+    border-color: #cbdce0;
+    border-radius: 7px;
+    background: #fafcfc;
+}
+
+.rafa-pro-signup-field .form-control:focus {
+    border-color: var(--color-primary);
+    background: #fff;
+}
+
+.rafa-pro-signup-field .form-control[aria-invalid="true"] {
+    border-color: #b42534;
+}
+
+.rafa-pro-signup-form > .rafa-button {
+    min-height: 50px;
+}
+
+.rafa-frontend:has(.rafa-pro-signup) #preLoader {
+    display: none !important;
+}
+
+@media (min-width: 768px) {
+    .rafa-pro-signup-intro {
+        min-height: 410px;
+        border-radius: 14px 0 0 14px;
+        background-image: linear-gradient(to bottom, #102e46 34%, #102e4659 100%), url("../img/rafa-professional-signup.webp");
+        background-size: cover;
+        background-position: center, 72% center;
+    }
+
+    .rafa-pro-signup-form {
+        border-radius: 0 14px 14px 0;
+    }
+
+    [dir="rtl"] .rafa-pro-signup-intro { border-radius: 0 14px 14px 0; }
+    [dir="rtl"] .rafa-pro-signup-form { border-radius: 14px 0 0 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-pro-signup :is(.rafa-button, .rafa-pro-password-toggle) {
+        transition: background-color 160ms ease, border-color 160ms ease;
+    }
+}

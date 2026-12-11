@@ -28,10 +28,10 @@
         <div class="container">
             <div class="auth-form border radius-md">
                 @if (Session::has('success'))
-                    <div class="alert alert-success">{{ __(Session::get('success')) }}</div>
+                    <div class="alert alert-success" role="status">{{ __(Session::get('success')) }}</div>
                 @endif
                 @if (Session::has('error'))
-                    <div class="alert alert-danger">{{ __(Session::get('error')) }}</div>
+                    <div class="alert alert-danger" role="alert">{{ __(Session::get('error')) }}</div>
                 @endif
                 <form action="{{ route('vendor.login_submit') }}" method="POST">
                     @csrf
@@ -39,8 +39,8 @@
                         <h4 class="mb-20">{{ __('Login') }}</h4>
                     </div>
                     <div class="form-group mb-30">
-                        <label for="account-username">{{ __('Username') }}</label>
-                        <input autocomplete="username" id="account-username" type="text" class="form-control" name="username" placeholder="{{ __('Username') }}"
+                        <label for="account-username">{{ __('Email or username') }}</label>
+                        <input autocomplete="username" id="account-username" type="text" class="form-control" name="username" placeholder="{{ __('Email or username') }}"
                             required>
                         @error('username')
                             <p class="text-danger mt-2">{{ $message }}</p>

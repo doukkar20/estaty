@@ -5,12 +5,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="KreativDev">
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <meta property="og:type" content="website">
-    @yield('og:tag')
-    {{-- title --}}
-    <title>@yield('pageHeading') {{ '| ' . $websiteInfo->website_title }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('frontend.partials.search-metadata')
     {{-- fav icon --}}
     <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/' . $websiteInfo->favicon) }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/img/' . $websiteInfo->favicon) }}">
@@ -21,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/rafa-home.css') }}">
 
 
-    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261211-16">
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261211-25">
 </head>
 
 <body class="rafa-frontend {{ request()->routeIs('index') ? 'rafa-home-page' : '' }} {{ $basicInfo->whatsapp_status == 1 ? 'rafa-has-chat' : '' }}" dir="{{ $currentLanguageInfo->direction == 1 ? 'rtl' : '' }}">

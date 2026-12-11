@@ -7,7 +7,7 @@
     $mapQuery = $hasPoint ? (float) $latitude . ',' . (float) $longitude : trim($location->address ?? '');
 @endphp
 
-@if (filled($mapQuery))
+@if (filled($mapQuery) && ($hasPoint || empty($requireCoordinates)))
     <section class="rafa-location-map">
         <div class="rafa-location-heading">
             <h3>{{ __('Location') }}</h3>
