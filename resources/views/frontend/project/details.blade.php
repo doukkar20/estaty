@@ -111,14 +111,7 @@
 
                     <div class="pb-20"></div>
 
-                    <div class="project-location mb-40" data-aos="fade-up">
-                        <h3 class="mb-20"> {{ __('Location') }}</h3>
-                        <div class="lazy-container radius-lg ratio ratio-21-8 border">
-                            <iframe class="lazyload"
-                                src="https://maps.google.com/maps?q={{ $project->latitude }},{{ $project->longitude }}&hl={{ $currentLanguageInfo->code }};z=15&amp;output=embed"></iframe>
-                        </div>
-                    </div>
-
+                    @include('frontend.partials.location-map', ['location' => $project])
                     <div class="pb-20"></div><!-- Space -->
 
                     <div class="project-planning mb-10" data-aos="fade-up">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Agent;
 
+use App\Models\Agent;
 use App\Rules\ImageMimeTypeRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,12 @@ class updateRequest extends FormRequest
      */
     public function rules()
     {
+        $vendorId = $this->routeIs('admin.agent_management.*') ? 0 : auth('vendor')->id();
+        $existingEmail = Agent::query()
+            ->where('vendor_id', $vendorId)
+            ->whereKey($this->input('id'))
+            ->value('email');
+
         return [
             'image' => $this->hasFile('image') ? new ImageMimeTypeRule() : '',
 
@@ -36,7 +43,7 @@ class updateRequest extends FormRequest
             ],
             'email' => [
                 'required',
-                'email:rfc,dns',
+                Rule::when($this->input('email') !== $existingEmail, 'email:rfc,dns'),
                 Rule::unique('agents')->ignore($this->id)
             ],
         ];

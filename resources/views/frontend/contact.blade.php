@@ -29,7 +29,7 @@
     <!--====================================================-->
     <!--============== Start Contact Section ===============-->
     <!--====================================================-->
-    <div class="contact-area ptb-100">
+    <div class="contact-area rafa-contact-page">
         <div class="container">
             <div class="row justify-content-center">
                 @if (!empty($info->contact_number))
@@ -54,7 +54,7 @@
                             </div>
                             <div class="card-text">
 
-                                <p><a href="javascript:void(0)">{{ $info->address }}</a></p>
+                                <p>{{ $info->address }}</p>
 
                             </div>
                         </div>
@@ -76,28 +76,32 @@
                 @endif
             </div>
 
-            <div class="pb-70"></div>
+
 
             <div class="row gx-xl-5">
-                <div class="col-lg-6 mb-30" data-aos="fade-left">
-                    @if (!empty($info->latitude) && !empty($info->longitude))
-                        <iframe width="100%" height="450" frameborder="0" scrolling="no" marginheight="0"
-                            marginwidth="0"
-                            src="//maps.google.com/maps?width=100%25&amp;height=600&amp;hl=en&amp;q={{ $info->latitude }},%20{{ $info->longitude }}+({{ $websiteInfo->website_title }})&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"></iframe>
-                    @endif
-                </div>
-                <div class="col-lg-6 mb-30 order-lg-first" data-aos="fade-right">
+                @php
+                    $showOfficeLocation = is_numeric($info->latitude) && is_numeric($info->longitude)
+                        && abs((float) $info->latitude) <= 90 && abs((float) $info->longitude) <= 180
+                        && ((float) $info->latitude !== 0.0 || (float) $info->longitude !== 0.0);
+                @endphp
+                @if ($showOfficeLocation)
+                    <div class="col-lg-6 mb-30">
+                        @include('frontend.partials.location-map', ['location' => $info])
+                    </div>
+                @endif
+                <div class="{{ $showOfficeLocation ? 'col-lg-6' : 'col-lg-8 mx-auto' }} mb-30 order-lg-first">
                     @if (Session::has('success'))
                         <div class="alert alert-success">{{ __(Session::get('success')) }}</div>
                     @endif
                     @if (Session::has('error'))
-                        <div class="alert alert-success">{{ __(Session::get('error')) }}</div>
+                        <div class="alert alert-danger" role="alert">{{ __(Session::get('error')) }}</div>
                     @endif
                     <form id="contactForm" action="{{ route('contact.send_mail') }}" method="post">
                         @csrf
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group mb-20">
+                                    <label for="name">{{ __('Name') }}</label>
                                     <input type="text" name="name" class="form-control" id="name"
                                         placeholder="{{ __('Enter Your Full Name') }}" />
                                     @error('name')
@@ -108,6 +112,7 @@
 
                             <div class="col-md-6">
                                 <div class="form-group mb-20">
+                                    <label for="email">{{ __('Email') }}</label>
                                     <input type="email" name="email" class="form-control" id="email" required
                                         data-error="Enter your email" placeholder="{{ __('Enter Your Email') }}" />
                                     @error('email')
@@ -117,7 +122,8 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group mb-20">
-                                    <input type="text" name="subject" class="form-control" id="" required
+                                    <label for="subject">{{ __('Subject') }}</label>
+                                    <input type="text" name="subject" class="form-control" id="subject" required
                                         placeholder="{{ __('Enter Email Subject') }}" />
                                     @error('subject')
                                         <div class="help-block with-errors text-danger">{{ $message }}</div>
@@ -127,6 +133,7 @@
 
                             <div class="col-md-12">
                                 <div class="form-group mb-20">
+                                    <label for="message">{{ __('Message') }}</label>
                                     <textarea name="message" id="message" class="form-control" cols="30" rows="8" required
                                         placeholder="{{ __('Write Your Message') }}"></textarea>
                                     @error('message')
@@ -154,7 +161,7 @@
                     </form>
                 </div>
             </div>
-            <div class="pb-70"></div>
+
         </div>
 
         @if (!empty(showAd(3)))

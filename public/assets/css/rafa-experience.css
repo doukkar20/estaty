@@ -241,3 +241,945 @@
     outline: 3px solid #bd9140;
     outline-offset: -3px;
 }
+
+/* Search-first homepage */
+.rafa-discovery-property-first {
+    background: #eef3f5;
+    margin-bottom: 0;
+    padding: clamp(24px, 4vw, 54px) 0;
+}
+
+.rafa-discovery-property-first > .container,
+.rafa-discovery-property-first .rafa-discovery-grid {
+    display: grid;
+    min-width: 0;
+    gap: clamp(18px, 3vw, 36px);
+}
+
+.rafa-discovery-property-first .rafa-discovery-grid {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    padding: 0;
+}
+
+.rafa-discovery-property-first h1 {
+    margin-bottom: 14px;
+}
+
+.rafa-discovery-property-first .rafa-discovery-photo {
+    height: clamp(255px, 30vw, 390px);
+}
+
+.rafa-discovery-property-first .rafa-discovery-photo > img {
+    border-radius: 14px;
+}
+
+.rafa-discovery-property-first .rafa-search-panel {
+    margin: 0;
+    box-shadow: 0 8px 24px #102e460d;
+}
+
+.rafa-home-listings {
+    padding-block: clamp(32px, 5vw, 62px);
+}
+
+.rafa-home-listings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.rafa-home-listings-heading h2 {
+    margin: 0;
+    color: var(--rx-ink);
+    font-size: clamp(25px, 3vw, 37px);
+}
+
+.rafa-home-listings .rafa-listing-card {
+    height: 100%;
+    margin-bottom: 0 !important;
+}
+
+@media (max-width: 767px) {
+    .rafa-discovery-property-first .rafa-discovery-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rafa-discovery-property-first .rafa-discovery-photo {
+        display: block;
+        height: clamp(155px, 46vw, 245px);
+    }
+}
+
+/* City links and search results */
+.rafa-city-discovery {
+    padding-block: 12px clamp(24px, 4vw, 44px);
+}
+
+.rafa-city-discovery h2 {
+    margin-bottom: 20px;
+    font-size: clamp(25px, 3vw, 37px);
+}
+
+.rafa-city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+    gap: clamp(12px, 2vw, 24px);
+}
+
+.rafa-city-link {
+    display: grid;
+    position: relative;
+    align-items: end;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--rx-ink);
+}
+
+.rafa-city-link img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rafa-city-link span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #102e46ed;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+[dir="rtl"] .rafa-city-link i {
+    transform: scaleX(-1);
+}
+
+.rafa-city-link:focus-visible {
+    outline: 3px solid var(--rx-gold);
+    outline-offset: 3px;
+}
+
+.rafa-frontend .rafa-listing-card .new-price {
+    font-size: clamp(20px, 2vw, 25px);
+}
+
+.rafa-mobile-filter {
+    min-height: 44px;
+    width: 100%;
+    background: var(--rx-ink);
+    color: #fff;
+}
+
+.rafa-mobile-filter:hover,
+.rafa-mobile-filter:focus-visible {
+    background: #204c64;
+    color: #fff;
+}
+
+@media (max-width: 575px) {
+    .rafa-city-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rafa-city-link span {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+
+/* Homepage introduction */
+.rafa-home-about {
+    margin-block: clamp(28px, 5vw, 68px);
+}
+
+.rafa-home-about-panel {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--rx-line);
+    border-radius: 18px;
+    background: #eef3f5;
+}
+
+.rafa-home-about-copy {
+    align-self: center;
+    padding: clamp(24px, 5vw, 64px);
+}
+
+.rafa-home-about-copy h2 {
+    max-width: 18ch;
+    margin: 0 0 15px;
+    color: var(--rx-ink);
+    font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.rafa-home-about-copy p {
+    max-width: 48ch;
+    margin-bottom: 22px;
+    line-height: 1.7;
+}
+
+.rafa-home-about-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
+@media (min-width: 768px) {
+    .rafa-home-about-with-photo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Homepage search guide */
+.rafa-home-guide {
+    margin-block: clamp(36px, 6vw, 78px);
+}
+
+.rafa-home-guide h2 {
+    margin-bottom: 24px;
+    color: var(--rx-ink);
+    font-size: clamp(27px, 3vw, 39px);
+}
+
+.rafa-home-guide-steps {
+    display: grid;
+    gap: 22px;
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+}
+
+.rafa-home-guide-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    align-content: start;
+    border-block-start: 2px solid var(--rx-line);
+    padding-block-start: 16px;
+}
+
+.rafa-home-guide-steps span {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--rx-ink);
+    color: #fff;
+    font-weight: 700;
+}
+
+.rafa-home-guide-steps h3 {
+    margin: 4px 0 0;
+    font-size: 19px;
+}
+
+.rafa-home-guide-steps p {
+    margin: 0;
+    color: var(--rx-muted);
+}
+
+@media (min-width: 768px) {
+    .rafa-home-guide-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Public storefront typography and color */
+.rafa-frontend {
+    --rx-ink: #102e46;
+    --rx-muted: #4e6473;
+    --rx-gold: #ab7930;
+    --rx-line: #dbe5e8;
+    --rx-paper: #eef4f4;
+    --color-primary: #16565c;
+    --color-primary-rgb: 22, 86, 92;
+    --color-primary-shade: #103e43;
+    --color-dark: var(--rx-ink);
+    --color-medium: var(--rx-muted);
+    --font-body: system-ui, "Segoe UI", Arial, sans-serif;
+    --font-family-base: var(--font-body);
+    --font-size--h2: clamp(26px, 3.3vw, 44px);
+    font-family: var(--font-body);
+}
+
+.rafa-frontend[dir="rtl"] {
+    --font-body: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+.rafa-frontend :is(h1, h2, h3, h4) {
+    letter-spacing: normal;
+}
+
+.rafa-frontend:not([dir="rtl"]) :is(.rafa-discovery h1, .rafa-home-listings h2, .rafa-city-discovery h2, .rafa-home-about h2, .rafa-home-guide h2, .rafa-results-heading h1) {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -.025em;
+}
+
+.rafa-discovery-property-first,
+.rafa-home-about-panel {
+    background: var(--rx-paper);
+}
+
+.rafa-frontend .rafa-purpose-tabs .nav-link.active,
+.rafa-frontend .rafa-button-primary,
+.rafa-frontend .rafa-mobile-filter {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.rafa-frontend :is(.rafa-button-primary, .rafa-mobile-filter):hover {
+    background: var(--color-primary-shade);
+    border-color: var(--color-primary-shade);
+}
+
+.rafa-frontend .rafa-listing-card .new-price {
+    font-variant-numeric: tabular-nums;
+}
+
+.rafa-frontend :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--rx-gold);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-discovery-property-first .rafa-discovery-photo > img {
+        animation: rafa-hero-arrival 540ms ease-out both;
+    }
+
+    .rafa-frontend :is(.rafa-button, .rafa-purpose-tabs .nav-link) {
+        transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease;
+    }
+
+    .rafa-city-link img {
+        transition: transform 250ms ease;
+    }
+
+    @media (hover: hover) {
+        .rafa-city-link:hover img {
+            transform: scale(1.035);
+        }
+    }
+
+    @keyframes rafa-hero-arrival {
+        from { opacity: .65; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rafa-frontend :is(.rafa-listing-card, .rafa-related-listing) .product-img img {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* Public storefront on phones and small tablets */
+.rafa-mobile-property-contact {
+    display: none;
+}
+
+#property-contact-form {
+    scroll-margin-block-start: 96px;
+}
+
+@media (max-width: 767px) {
+    .rafa-discovery-property-first {
+        padding-block: 22px;
+    }
+
+    .rafa-discovery-property-first > .container {
+        gap: 16px;
+    }
+
+    .rafa-discovery-property-first .rafa-discovery-grid {
+        display: contents;
+    }
+
+    .rafa-discovery-property-first .rafa-discovery-copy {
+        grid-row: 1;
+    }
+
+    .rafa-discovery-property-first h1 {
+        font-size: clamp(30px, 8.4vw, 40px);
+        margin-bottom: 8px;
+    }
+
+    .rafa-discovery-property-first .rafa-search-panel {
+        grid-row: 2;
+        padding: 15px;
+    }
+
+    .rafa-discovery-property-first .rafa-discovery-photo {
+        grid-row: 3;
+        height: clamp(140px, 42vw, 220px);
+    }
+
+    .rafa-discovery-property-first .rafa-purpose-tabs {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 13px;
+    }
+
+    .rafa-discovery-property-first .rafa-purpose-tabs .nav-link {
+        min-height: 44px;
+        width: 100%;
+        padding-inline: 10px;
+    }
+
+    .rafa-discovery-property-first .rafa-simple-search {
+        gap: 12px;
+    }
+
+    .rafa-home-listings .rafa-listing-photo {
+        aspect-ratio: 3 / 2;
+    }
+
+    .rafa-frontend .product-single {
+        padding-top: 24px;
+    }
+
+    .rafa-frontend .product-single .product-single-gallery {
+        margin-bottom: 22px;
+    }
+
+    .rafa-frontend .product-single .product-info {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .rafa-mobile-property-contact {
+        display: flex;
+        width: 100%;
+        margin-bottom: 22px;
+    }
+}
+
+@media (max-width: 575px) {
+    .rafa-frontend .product-sort-area > .row {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    }
+
+    .rafa-frontend .product-sort-area .sort-item label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .rafa-frontend .product-sort-area .sort-item .form-select {
+        min-height: 44px;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .rafa-frontend #preLoader { display: none !important; }
+}
+
+/* Agency team on the homepage */
+.rafa-home-team-panel {
+    align-items: center;
+}
+
+.rafa-home-team {
+    padding: 0 clamp(20px, 4vw, 46px) clamp(24px, 4vw, 46px);
+    min-width: 0;
+}
+
+.rafa-home-team h3 {
+    margin: 0 0 15px;
+    color: var(--rx-ink);
+    font-size: clamp(17px, 2vw, 21px);
+}
+
+.rafa-team-portraits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(9px, 2vw, 18px);
+}
+
+.rafa-team-portraits figure {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--rx-line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.rafa-team-portraits img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.rafa-team-portraits figcaption {
+    display: grid;
+    gap: 3px;
+    padding: 11px;
+    overflow-wrap: anywhere;
+}
+
+.rafa-team-portraits strong {
+    color: var(--rx-ink);
+    font-size: clamp(15px, 2vw, 19px);
+}
+
+.rafa-team-portraits figcaption span {
+    color: var(--rx-muted);
+    font-size: 13px;
+}
+
+@media (min-width: 768px) {
+    .rafa-home-team-panel {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    }
+
+    .rafa-home-team {
+        padding: clamp(26px, 4vw, 46px) clamp(26px, 4vw, 46px) clamp(26px, 4vw, 46px) 0;
+        padding-inline: 0 clamp(26px, 4vw, 46px);
+    }
+}
+
+/* Public browsing motion */
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-discovery-property-first .rafa-discovery-copy {
+        animation: rafa-content-arrival 420ms cubic-bezier(.2, .7, .25, 1) both;
+    }
+
+    .rafa-discovery-property-first .rafa-search-panel {
+        animation: rafa-content-arrival 440ms 75ms cubic-bezier(.2, .7, .25, 1) both;
+    }
+
+    .rafa-frontend .rafa-listing-card .product-img img {
+        transition: transform 300ms cubic-bezier(.2, .7, .25, 1);
+    }
+
+    .rafa-frontend .rafa-listing-card .btn-wishlist {
+        transition: background-color 160ms ease, color 160ms ease, scale 160ms ease;
+    }
+
+    .rafa-frontend .rafa-listing-card .btn-wishlist:active {
+        scale: .92;
+    }
+
+    .rafa-property-gallery .thumbnail-img {
+        transition: opacity 180ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .rafa-frontend .rafa-listing-card:hover .product-img img {
+            transform: scale(1.035);
+        }
+
+        .rafa-frontend .rafa-listing-card .btn-wishlist:hover {
+            background: var(--rx-ink);
+            color: #fff;
+        }
+    }
+
+    @supports (animation-timeline: view()) {
+        .rafa-home-page :is(.rafa-home-listings-heading, .rafa-city-discovery h2, .rafa-home-team, .rafa-home-guide-steps) {
+            animation: rafa-content-arrival linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 45%;
+        }
+    }
+
+    @keyframes rafa-content-arrival {
+        from { opacity: .72; transform: translateY(9px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+/* Browse by property type */
+.rafa-home-categories {
+    padding-block: clamp(27px, 4vw, 56px);
+}
+
+.rafa-home-categories-panel {
+    display: grid;
+    gap: clamp(16px, 3vw, 36px);
+    padding: clamp(19px, 3vw, 32px);
+    border: 1px solid var(--rx-line);
+    border-inline-start: 3px solid var(--rx-gold);
+    border-radius: 0 14px 14px 0;
+    background: var(--rx-paper);
+}
+
+[dir="rtl"] .rafa-home-categories-panel {
+    border-radius: 14px 0 0 14px;
+}
+
+.rafa-home-categories h2 {
+    align-self: center;
+    margin: 0;
+    color: var(--rx-ink);
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.rafa-frontend:not([dir="rtl"]) .rafa-home-categories h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: -.025em;
+}
+
+.rafa-category-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(10px, 2vw, 24px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rafa-category-links li {
+    min-width: 0;
+    border-block-end: 1px solid #c9dadd;
+}
+
+.rafa-category-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 4px;
+    color: var(--rx-ink);
+    font-size: clamp(14px, 1.35vw, 17px);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.rafa-category-link::after {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: -1px;
+    width: 0;
+    height: 2px;
+    background: var(--rx-gold);
+    content: "";
+}
+
+.rafa-category-link:is(:hover, :focus-visible) {
+    color: var(--color-primary);
+}
+
+.rafa-category-link:is(:hover, :focus-visible)::after {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .rafa-home-categories-panel {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 2.2fr);
+    }
+
+    .rafa-category-links {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-category-link { transition: color 180ms ease; }
+    .rafa-category-link::after { transition: width 220ms cubic-bezier(.2, .7, .25, 1); }
+
+    @supports (animation-timeline: view()) {
+        .rafa-home-categories-panel {
+            animation: rafa-content-arrival linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 35%;
+        }
+    }
+}
+
+/* Public footer */
+.rafa-public-footer {
+    background: #102e46;
+    color: #d8e5ed;
+    border-block-start: 3px solid #bd9140;
+}
+
+.rafa-footer-main {
+    display: grid;
+    gap: 28px;
+    padding-block: clamp(32px, 5vw, 62px);
+}
+
+.rafa-public-footer h2 {
+    margin: 0 0 11px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.rafa-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+    font-weight: 800;
+}
+
+.rafa-footer-logo img {
+    display: block;
+    width: min(194px, 100%);
+    height: auto;
+    max-height: 54px;
+    object-fit: contain;
+}
+
+.rafa-footer-identity p {
+    max-width: 38ch;
+    margin: 15px 0 0;
+    color: inherit;
+}
+
+.rafa-footer-social,
+.rafa-footer-directory {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rafa-footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.rafa-public-footer a:not(.rafa-footer-logo) {
+    color: #e5edf3;
+    overflow-wrap: anywhere;
+}
+
+.rafa-public-footer a:not(.rafa-footer-logo):hover {
+    color: #f4d99c;
+}
+
+.rafa-footer-social a,
+.rafa-footer-contact-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #668092;
+    border-radius: 6px;
+}
+
+.rafa-footer-directory a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+}
+
+.rafa-footer-contact li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-block: 4px;
+    overflow-wrap: anywhere;
+}
+
+.rafa-footer-contact i {
+    color: #e1be79;
+}
+
+.rafa-footer-contact-button {
+    margin-top: 12px;
+    padding-inline: 13px;
+    font-weight: 700;
+}
+
+.rafa-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    padding-block: 12px;
+    border-block-start: 1px solid #416075;
+    font-size: 13px;
+}
+
+.rafa-footer-bottom p {
+    margin: 0;
+    color: inherit;
+}
+
+@media (min-width: 768px) {
+    .rafa-footer-main {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .rafa-footer-main > :not(:first-child) {
+        border-block-start: 1px solid #416075;
+        padding-block-start: 17px;
+    }
+
+    .rafa-footer-directory a {
+        min-height: 44px;
+    }
+}
+
+/* Public interior pages and maps */
+.rafa-interior-heading {
+    border-block-end: 1px solid var(--rx-line);
+    background: var(--rx-paper);
+    padding-block: clamp(26px, 5vw, 56px);
+}
+
+.rafa-interior-heading nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--rx-muted);
+    font-size: 14px;
+}
+
+.rafa-interior-heading nav a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.rafa-interior-heading h1 {
+    margin: 0;
+    color: var(--rx-ink);
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+.rafa-frontend:not([dir="rtl"]) .rafa-interior-heading h1 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.rafa-contact-page {
+    padding-block: clamp(28px, 5vw, 64px);
+}
+
+.rafa-contact-page #contactForm {
+    border: 1px solid var(--rx-line);
+    border-radius: 12px;
+    background: var(--rx-paper);
+    padding: clamp(16px, 3vw, 30px);
+}
+
+.rafa-contact-page label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 650;
+}
+
+.rafa-contact-page #contactForm input,
+.rafa-contact-page #contactForm textarea {
+    background: #fff;
+}
+
+.rafa-listing-map,
+.rafa-location-map {
+    border: 1px solid var(--rx-line);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.rafa-listing-map {
+    margin-block-start: 22px;
+}
+
+.rafa-listing-map summary {
+    cursor: pointer;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: var(--rx-paper);
+    color: var(--rx-ink);
+    font-weight: 700;
+}
+
+.rafa-listing-map summary:focus-visible {
+    outline: 2px solid var(--rx-gold);
+    outline-offset: -3px;
+}
+
+.rafa-listing-map #main-map,
+.rafa-location-map iframe {
+    display: block;
+    width: 100%;
+    height: clamp(250px, 41vw, 420px);
+    border: 0;
+    background: var(--rx-paper);
+}
+
+.rafa-listing-map [hidden] {
+    display: none;
+}
+
+.rafa-map-pin {
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #16565c;
+    box-shadow: 0 1px 4px #102e4680;
+}
+
+.rafa-location-map {
+    margin-bottom: 25px;
+}
+
+.rafa-location-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 14px;
+    padding: 9px 16px;
+}
+
+.rafa-location-heading h3 {
+    margin: 0;
+}
+
+.rafa-location-heading a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.rafa-map-message,
+.rafa-location-map > p {
+    margin: 0;
+    padding: 12px 16px;
+}
+
+.rafa-listing-map .leaflet-control-attribution a { display: inline !important; }
+.rafa-listing-map .leaflet-bar a { display: block !important; }

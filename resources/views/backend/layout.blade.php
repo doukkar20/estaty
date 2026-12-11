@@ -20,7 +20,7 @@
   @includeIf('backend.partials.styles')
 
   {{-- additional style --}}
-  <link rel="stylesheet" href="{{ asset('assets/css/rafa-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/rafa-dashboard.css') }}?v=20261211-2">
   @yield('style')
     <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261108-2">
 </head>

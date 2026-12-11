@@ -1,202 +1,102 @@
-@extends('backend.layout')
+﻿@extends('backend.layout')
 
 @section('content')
-    @include('partials.rafa-overview', [
-        'workspace' => __('Admin'),
-        'displayName' => $authAdmin->first_name ?: $authAdmin->username,
-        'description' => __('Your business at a glance. Manage your community and track activity in one place.'),
-        'actionUrl' => is_null($roleInfo) ? route('admin.property_management.type') : route('admin.edit_profile'),
-        'actionLabel' => is_null($roleInfo) ? __('Publish a property') : __('Edit profile'),
-    ])
-    @include('partials.rafa-quick-start', ['audience' => 'admin'])
-    <div class="rafa-section-heading">
-        <h2>{{ __('Overview') }}</h2>
-        <span>{{ __('Your workspace at a glance') }}</span>
-    </div>
-
-    {{-- dashboard information start --}}
     @php
-        if (!is_null($roleInfo)) {
-            $rolePermissions = json_decode($roleInfo->permissions);
-        }
+        $isOwner = is_null($roleInfo);
+        $permissions = (array) json_decode($roleInfo?->permissions ?? '[]', true);
+        $canViewPayments = $isOwner || in_array('Total Earning', $permissions, true);
+        $canViewUsers = $isOwner || in_array('User Management', $permissions, true);
+        $metrics = [
+            [$canViewUsers, __('Users'), $totalUser, 'fas fa-user', 'admin.user_management.registered_users', []],
+            [$isOwner || in_array('Vendors Management', $permissions, true), __('Vendors'), $vendors, 'fas fa-building', 'admin.vendor_management.registered_vendor', []],
+            [$canViewPayments, __('Payment Logs'), $payment_log, 'fas fa-money-check-alt', 'admin.payment-log.index', []],
+            [$isOwner || in_array('Blog Management', $permissions, true), __('Blog'), $totalBlog, 'fas fa-file-alt', 'admin.blog_management.blogs', ['language' => $defaultLang->code]],
+            [$canViewUsers, __('Subscribers'), $totalSubscriber, 'fas fa-bell', 'admin.user_management.subscribers', []],
+        ];
     @endphp
-
-    <div class="row dashboard-items rafa-admin-metrics">
-        @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('Total Earning', $rolePermissions)))
-            <div class="col-md-3">
-                <a href="{{ route('admin.payment-log.index') }}">
-                    <div class="card card-stats card-primary card-round">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-5">
-                                    <div class="icon-big text-center">
-                                        <i class="fas fa-money-check-alt"></i>
-                                    </div>
-                                </div>
-
-                                <div class="col-7 col-stats">
-                                    <div class="numbers">
-                                        <p class="card-category">{{ __('Payment Logs') }}</p>
-                                        <h4 class="card-title">{{ $payment_log }}
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
+    <div class="rafa-admin-home">
+        <section class="rafa-admin-hero" aria-labelledby="admin-home-title">
+            <div>
+                <h1 id="admin-home-title">{{ __('Dashboard') }}</h1>
+                <p>{{ $authAdmin->first_name ?: $authAdmin->username }}</p>
             </div>
+            <a class="rafa-admin-primary" href="{{ $isOwner ? route('admin.property_management.type') : route('admin.edit_profile') }}">
+                <i class="{{ $isOwner ? 'fas fa-plus' : 'fas fa-user' }}" aria-hidden="true"></i>
+                {{ $isOwner ? __('Publish a property') : __('Edit profile') }}
+            </a>
+        </section>
+
+        @if ($isOwner)
+            <section aria-labelledby="admin-listings-title">
+                <h2 id="admin-listings-title">{{ __('Properties') }}</h2>
+                <div class="rafa-admin-listing-grid">
+                    <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route('admin.property_management.properties', ['language' => $defaultLang->code]) }}">
+                        <i class="fas fa-home" aria-hidden="true"></i>
+                        <strong>{{ $activeListings }}</strong>
+                        <span>{{ __('Active listings') }}</span>
+                    </a>
+                    <div class="rafa-admin-panel">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                        <strong>{{ $pendingListings }}</strong>
+                        <span>{{ __('Pending approval') }}</span>
+                    </div>
+                    <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route('admin.property_message.index') }}">
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
+                        <span>{{ __('Read inquiries') }}</span>
+                    </a>
+                </div>
+            </section>
         @endif
 
-
-
-
-        @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('Blog Management', $rolePermissions)))
-            <div class="col-sm-6 col-md-3">
-                <a href="{{ route('admin.blog_management.blogs', ['language' => $defaultLang->code]) }}">
-                    <div class="card card-stats card-info card-round">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-5">
-                                    <div class="icon-big text-center">
-                                        <i class="fal fa-blog"></i>
-                                    </div>
-                                </div>
-
-                                <div class="col-7 col-stats">
-                                    <div class="numbers">
-                                        <p class="card-category">{{ __('Blog') }}</p>
-                                        <h4 class="card-title">{{ $totalBlog }}</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
+        @if (collect($metrics)->contains(fn ($metric) => $metric[0]))
+            <section aria-labelledby="admin-overview-title">
+                <h2 id="admin-overview-title">{{ __('Overview') }}</h2>
+                <div class="rafa-admin-stat-grid">
+                    @foreach ($metrics as [$allowed, $label, $value, $icon, $route, $parameters])
+                        @if ($allowed)
+                            <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route($route, $parameters) }}">
+                                <i class="{{ $icon }}" aria-hidden="true"></i>
+                                <strong>{{ $value }}</strong>
+                                <span>{{ $label }}</span>
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
         @endif
 
-        @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('Vendors Management', $rolePermissions)))
-            <div class="col-md-3">
-                <a href="{{ route('admin.vendor_management.registered_vendor') }}">
-                    <div class="card card-stats card-secondary card-round">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-5">
-                                    <div class="icon-big text-center">
-                                        <i class="fas fa-users"></i>
-                                    </div>
+        @if ($canViewPayments || $canViewUsers)
+            <section class="rafa-admin-activity" aria-labelledby="admin-activity-title">
+                <h2 id="admin-activity-title">{{ __('Activity') }} ({{ date('Y') }})</h2>
+                <div class="rafa-admin-chart-grid">
+                    @foreach ([
+                        [$canViewPayments, 'packagePurchaseChart', __('Monthly Package Purchase')],
+                        [$canViewUsers, 'userChart', __('Month wise registered users')],
+                    ] as [$allowed, $chart, $label])
+                        @if ($allowed)
+                            <div class="rafa-admin-panel rafa-admin-chart">
+                                <h3>{{ $label }}</h3>
+                                <div class="chart-container">
+                                    <canvas id="{{ $chart }}" role="img" aria-label="{{ $label }}"></canvas>
                                 </div>
-                                <div class="col-7 col-stats">
-                                    <div class="numbers">
-                                        <p class="card-category">{{ __('Vendors') }}</p>
-                                        <h4 class="card-title">
-                                            {{ $vendors }}
-                                        </h4>
-                                    </div>
-                                </div>
+                                <p class="rafa-chart-empty" hidden>{{ __('No activity yet this year. New activity will appear here.') }}</p>
                             </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
         @endif
-
-        @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('User Management', $rolePermissions)))
-            <div class="col-sm-6 col-md-3">
-                <a href="{{ route('admin.user_management.registered_users') }}">
-                    <div class="card card-stats card-orchid card-round">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-5">
-                                    <div class="icon-big text-center">
-                                        <i class="la flaticon-users"></i>
-                                    </div>
-                                </div>
-
-                                <div class="col-7 col-stats">
-                                    <div class="numbers">
-                                        <p class="card-category">{{ __('Users') }}</p>
-                                        <h4 class="card-title">{{ $totalUser }}</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        @endif
-
-        @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('User Management', $rolePermissions)))
-            <div class="col-sm-6 col-md-3">
-                <a href="{{ route('admin.user_management.subscribers') }}">
-                    <div class="card card-stats card-dark card-round">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-5">
-                                    <div class="icon-big text-center">
-                                        <i class="fal fa-bell"></i>
-                                    </div>
-                                </div>
-
-                                <div class="col-7 col-stats">
-                                    <div class="numbers">
-                                        <p class="card-category">{{ __('Subscribers') }}</p>
-                                        <h4 class="card-title">{{ $totalSubscriber }}</h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        @endif
-
     </div>
-    <div class="row">
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">{{ __('Monthly Package Purchase') }} ({{ date('Y') }})</div>
-                </div>
-
-                <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="packagePurchaseChart" role="img" aria-label="{{ __('Monthly activity chart') }}"></canvas>
-                    </div>
-                        <p class="rafa-chart-empty" hidden>{{ __('No activity yet this year. New activity will appear here.') }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">{{ __('Month wise registered users') }} ({{ date('Y') }})</div>
-                </div>
-
-                <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="userChart" role="img" aria-label="{{ __('Monthly activity chart') }}"></canvas>
-                    </div>
-                        <p class="rafa-chart-empty" hidden>{{ __('No activity yet this year. New activity will appear here.') }}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    {{-- dashboard information end --}}
 @endsection
 
 @section('script')
-    {{-- chart js --}}
-    <script type="text/javascript" src="{{ asset('assets/js/chart.min.js') }}"></script>
-
-    <script>
-        "use strict";
-        const monthArr = @php echo json_encode($monthArr) @endphp;
-        const packagePurchaseIncomesArr = @php echo json_encode($packagePurchaseIncomesArr) @endphp;
-        const totalUsersArr = @php echo json_encode($totalUsersArr) @endphp;
-    </script>
-
-    <script type="text/javascript" src="{{ asset('assets/js/chart-init.js') }}"></script>
+    @if ($canViewPayments || $canViewUsers)
+        <script src="{{ asset('assets/js/chart.min.js') }}"></script>
+        <script>
+            const monthArr = @json($monthArr);
+            const packagePurchaseIncomesArr = @json($canViewPayments ? $packagePurchaseIncomesArr : []);
+            const totalUsersArr = @json($canViewUsers ? $totalUsersArr : []);
+        </script>
+        <script src="{{ asset('assets/js/chart-init.js') }}"></script>
+    @endif
 @endsection

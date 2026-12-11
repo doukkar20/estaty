@@ -121,6 +121,12 @@ class AdminController extends Controller
   public function redirectToDashboard()
   {
     $information['authAdmin'] = Auth::guard('admin')->user();
+    if (is_null($information['authAdmin']->role_id)) {
+      $properties = \App\Models\Property\Property::query();
+      $information['activeListings'] = (clone $properties)->where('status', 1)->where('approve_status', 1)->count();
+      $information['pendingListings'] = (clone $properties)->where('approve_status', 0)->count();
+    }
+
     $information['totalBlog'] = Blog::query()->count();
     $information['totalUser'] = User::query()->count();
     $information['totalSubscriber'] = Subscriber::query()->count();

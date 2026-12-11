@@ -23,16 +23,13 @@
 @endsection
 @section('content')
     <section class="rafa-results-heading"><div class="container"><span class="rafa-kicker">{{ __('Across Morocco') }}</span><h1>{{ __('Find a property that fits your plans') }}</h1><p>{{ __('Choose a city, set your budget, then contact the advertiser directly.') }}</p></div></section>
-    <!-- Map Start-->
-    <div class="map-area border-top header-next pt-30 {{ $property_contents->isEmpty() ? 'd-none' : '' }}">
-        <!-- Background Image -->
-        <div class="container">
-            <div class="lazy-container radius-md ratio border">
-                <div id="main-map"></div>
-            </div>
-        </div>
+    <div class="container">
+        <details class="rafa-listing-map" id="listing-map-panel" hidden>
+            <summary>{{ __('Show on map') }}</summary>
+            <div id="main-map" aria-label="{{ __('Location') }}"></div>
+            <p class="rafa-map-message" role="status" hidden>{{ __('The map could not load. You can still browse the listings below.') }}</p>
+        </details>
     </div>
-    <!-- Map End-->
 
     <!-- Listing Start -->
     <div class="listing-grid pt-40 pb-70">
@@ -392,7 +389,7 @@
                     <div class="product-sort-area mb-10" data-aos="fade-up">
                         <div class="row justify-content-sm-end">
                             <div class="col-sm-5 d-xl-none">
-                                <button class="btn btn-sm btn-outline icon-end radius-sm mb-15" type="button"
+                                <button class="rafa-button rafa-mobile-filter mb-15" type="button"
                                     data-bs-toggle="offcanvas" data-bs-target="#widgetOffcanvas"
                                     aria-controls="widgetOffcanvas">
                                     {{ __('Filter') }} <i class="fal fa-filter"></i>
@@ -402,8 +399,8 @@
                                 <ul class="product-sort-list text-sm-end list-unstyled mb-15">
                                     <li class="item">
                                         <div class="sort-item d-flex align-items-center">
-                                            <label class="color-dark me-2 font-sm flex-auto">{{ __('Sort By') }} :</label>
-                                            <select class="form-select form_control" name="sort"
+                                            <label for="property-sort" class="color-dark me-2 font-sm flex-auto">{{ __('Sort By') }} :</label>
+                                            <select id="property-sort" class="form-select form_control" name="sort"
                                                 onchange="updateURL('sort='+$(this).val())">
                                                 <option
                                                     {{ request()->filled('sort') && request()->input('sort') == 'new' ? 'selected' : '' }}
@@ -456,6 +453,6 @@
     <script src="{{ asset('/assets/front/js/vendors/leaflet.js') }}"></script>
     <script src="{{ asset('/assets/front/js/vendors/leaflet.markercluster.js') }}"></script>
     <!-- Map JS -->
-    <script src="{{ asset('/assets/front/js/map.js') }}"></script>
+    <script src="{{ asset('/assets/front/js/map.js') }}?v=20261211-1"></script>
     <script src="{{ asset('/assets/front/js/properties.js') }}"></script>
 @endsection

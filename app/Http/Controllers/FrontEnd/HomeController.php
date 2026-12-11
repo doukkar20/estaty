@@ -214,9 +214,8 @@ class HomeController extends Controller
               $query->where('vendors.status', '=', 1)->orWhere('projects.vendor_id', '=', 0);
             });
         })
-        ->where('projects.featured', 1)
         ->where('project_contents.language_id', $language->id)
-        ->select('projects.*', 'project_contents.slug', 'project_contents.title', 'project_contents.address')->inRandomOrder()->latest()->take(8)->get();
+        ->select('projects.*', 'project_contents.slug', 'project_contents.title', 'project_contents.address')->orderByDesc('projects.featured')->latest('projects.created_at')->take(8)->get();
       $queryResult['projectInfo'] =  ProjectSection::where('language_id', $language->id)->first();
     }
 

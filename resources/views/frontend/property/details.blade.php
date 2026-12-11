@@ -80,6 +80,7 @@
                         </div>
                     @endif
                     <div class="product-single-details">
+
                         <div class="row">
                             <div class="col-md-8">
                                 <div class="d-flex align-items-center justify-content-between mb-10">
@@ -196,6 +197,8 @@
                             </ul>
                         </div>
                     </div>
+                    <a class="rafa-button rafa-button-primary rafa-mobile-property-contact"
+                            href="#property-contact-form">{{ __('Send message') }}</a>
                     <div class="mb-20"></div>
                     <div class="product-desc mb-40">
                         <h3 class="mb-20">{{ __('Property Description') }}</h3>
@@ -263,15 +266,7 @@
                             </div>
                         </div>
                     @endif
-                    @if (!empty($propertyContent->latitude) && !empty($propertyContent->longitude))
-                        <div class="product-location mb-40">
-                            <h3 class="mb-20">{{ __('Location') }}</h3>
-                            <div class="lazy-container radius-lg ratio ratio-21-9 border">
-                                <iframe class="lazyload"
-                                    src="https://maps.google.com/maps?q={{ $propertyContent->latitude }},{{ $propertyContent->longitude }}&hl={{ $currentLanguageInfo->code }}&z=14&amp;output=embed"></iframe>
-                            </div>
-                        </div>
-                    @endif
+                    @include('frontend.partials.location-map', ['location' => $propertyContent])
                     @if (!empty(showAd(3)))
                         <div class="text-center mb-3 mt-3">
                             {!! showAd(3) !!}
@@ -350,7 +345,7 @@
                             </div>
                         </div>
 
-                        <form action="{{ route('property_contact') }}" method="POST">
+                        <form id="property-contact-form" action="{{ route('property_contact') }}" method="POST">
                             @csrf
                             @if (!empty($agent))
                                 <input type="hidden" name="vendor_id" value="{{ $agent->vendor_id }}">

@@ -56,14 +56,29 @@
                      href="{{ route('frontend.property.details', $property->slug ?? $property->propertyContent->slug) }}">{{ $property->title ?? $property->propertyContent->title }}</a>
              </h3>
 
-             <span class="product-location icon-start"> <i class="fal fa-map-marker-alt"></i>
-                 {{ $property->city->getContent($property->language_id)?->name }}
-                 {{ $property->isStateActive ? ', ' . $property->state?->getContent($property->language_id)?->name : '' }}
-                 {{ $property->isCountryActive ? ', ' . $property->country?->getContent($property->language_id)?->name : '' }}
-             </span>
+             @php
+                 $cityName = $property->city?->getContent($property->language_id)?->name;
+                 $address = trim($property->address ?? $property->propertyContent?->address ?? '');
+                 $location = filled($cityName) && !\Illuminate\Support\Str::contains($address, $cityName, ignoreCase: true)
+                     ? implode(', ', array_filter([$cityName, $address]))
+                     : $address;
+             @endphp
+             @if (filled($location))
+                 <span class="product-location icon-start">
+                     <i class="fal fa-map-marker-alt" aria-hidden="true"></i>
+                     {{ $location }}
+                 </span>
+             @endif
              <div class="product-price">
-                 <span class="new-price">{{ __('Price:') }}
-                     {{ $property->price ? symbolPrice($property->price) : __('Negotiable') }}</span>
+                 <span class="new-price">
+                     @if (!$property->price)
+                         {{ __('Negotiable') }}
+                     @elseif (\App\Support\MoroccoMarket::enabled())
+                         {{ number_format($property->price, round($property->price) == $property->price ? 0 : 2, ',', ' ') }}&nbsp;DH
+                     @else
+                         {{ symbolPrice($property->price) }}
+                     @endif
+                 </span>
              </div>
              <ul class="product-info p-0 list-unstyled d-flex align-items-center">
                  <li class="icon-start" data-tooltip="tooltip" data-bs-placement="top" title="{{ __('Area') }}">
@@ -82,7 +97,7 @@
                  @endif
              </ul>
          </div>
-         <span class="label">{{ __(ucfirst($property->purpose)) }}</span>
+         <span class="label">{{ __(match ($property->purpose) { 'sale' => 'For Sale', 'rent' => 'For Rent', default => ucfirst($property->purpose ?? '') }) }}</span>
          @if (Auth::guard('web')->check())
              @php
                  $user_id = Auth::guard('web')->user()->id;

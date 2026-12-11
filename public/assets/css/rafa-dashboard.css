@@ -202,3 +202,140 @@ body.rafa-dashboard .sidebar.sidebar-style-2 .nav.nav-primary > .nav-item.active
 .go-top.active { visibility: visible; pointer-events: auto; }
 .rafa-has-chat .go-top { bottom: calc(96px + var(--rafa-cookie-height, 0px) + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion:reduce) { .rafa-dashboard *, .user-dashboard * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Administration landing page */
+.rafa-admin-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(22px, 4vw, 40px);
+    max-width: 1320px;
+    margin-inline: auto;
+}
+
+.rafa-admin-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px 24px;
+    padding: clamp(19px, 4vw, 36px);
+    border-inline-start: 4px solid var(--rafa-gold);
+    border-radius: 12px;
+    background: var(--rafa-navy);
+    color: #fff;
+}
+
+.rafa-admin-hero h1 {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 750;
+}
+
+.rafa-admin-hero p {
+    margin: 0;
+    color: #d6e1ef;
+}
+
+.rafa-admin-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 9px 15px;
+    border-radius: 7px;
+    background: #f3dfb7;
+    color: #102b46;
+    font-weight: 750;
+}
+
+.rafa-admin-primary:hover {
+    background: #fff0d0;
+    color: #102b46;
+}
+
+.rafa-admin-home h2,
+.rafa-admin-home h3 {
+    color: var(--rafa-text);
+    font-weight: 750;
+}
+
+.rafa-admin-home h2 {
+    margin: 0 0 13px;
+    font-size: clamp(20px, 2.5vw, 25px);
+}
+
+.rafa-admin-home h3 {
+    margin: 0 0 15px;
+    font-size: 16px;
+}
+
+.rafa-admin-listing-grid,
+.rafa-admin-stat-grid,
+.rafa-admin-chart-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+.rafa-admin-chart-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+
+.rafa-admin-panel {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+    padding: clamp(12px, 2vw, 20px);
+    border: 1px solid var(--rafa-line);
+    border-radius: 10px;
+    background: var(--rafa-surface);
+    color: var(--rafa-text);
+    overflow-wrap: anywhere;
+}
+
+.rafa-admin-panel i {
+    margin-bottom: 3px;
+    color: var(--rafa-focus);
+    font-size: 17px;
+}
+
+.rafa-admin-panel strong {
+    color: var(--rafa-text);
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.rafa-admin-panel span,
+.rafa-admin-chart .rafa-chart-empty {
+    color: var(--rafa-muted);
+}
+
+.rafa-admin-panel-link:hover {
+    border-color: var(--rafa-focus);
+    color: var(--rafa-text);
+}
+
+@media (max-width: 575px) {
+    .rafa-admin-listing-grid,
+    .rafa-admin-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rafa-admin-chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rafa-admin-home .chart-container {
+        width: 100%;
+        max-width: 100%;
+        height: 234px;
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rafa-admin-panel-link { transition: border-color 170ms ease; }
+}

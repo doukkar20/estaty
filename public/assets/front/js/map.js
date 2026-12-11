@@ -1,100 +1,73 @@
-
-
-$(document).ready(function () {
-    mapInitialize(properties);
-});
+﻿'use strict';
 
 function mapInitialize(properties) {
-    window.activeMap && window.activeMap.remove();
-    var markers = [];
-    var l = !0,
-        p = mapStyle,
-        o = !0;
-    var defaultCoordinates = [51.505, -0.09]; // Default coordinates (e.g., London)
-    var defaultZoom = 3;
+    const panel = document.getElementById('listing-map-panel');
+    if (!panel) return;
+    const points = (Array.isArray(properties) ? properties : []).flatMap(property => {
+        if (String(property.latitude ?? '').trim() === '' || String(property.longitude ?? '').trim() === '') return [];
+        const lat = Number(property.latitude);
+        const lng = Number(property.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return [];
+        return [{ property, lat, lng }];
+    });
 
-    if ($('#main-map').length) {
-        map = L.map('main-map', {
-            scrollWheelZoom: o,
-            tap: !L.Browser.mobile
+    const message = panel.querySelector('.rafa-map-message');
+    const canvas = panel.querySelector('#main-map');
+    if (window.activeMap) {
+        window.activeMap.remove();
+        window.activeMap = null;
+    }
+    panel.hidden = points.length === 0;
+    message.hidden = true;
+    canvas.hidden = false;
+    const render = () => {
+        if (!panel.open || panel.hidden || window.activeMap) return;
+        if (!window.L) {
+            canvas.hidden = true;
+            message.hidden = false;
+            return;
+        }
+
+        const map = L.map(canvas, { scrollWheelZoom: false, maxZoom: 19 });
+        window.activeMap = map;
+        const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        });
+        tiles.on('tileerror', () => { message.hidden = false; });
+        tiles.on('tileload', () => { message.hidden = true; });
+        tiles.addTo(map);
+
+        const markers = L.markerClusterGroup ? L.markerClusterGroup() : L.layerGroup();
+        points.forEach(({ property, lat, lng }) => {
+            const popup = document.createElement('div');
+            const link = document.createElement('a');
+            link.href = baseURL + '/property/' + encodeURIComponent(property.slug);
+            link.textContent = property.title;
+            popup.append(link);
+            if (property.address) {
+                const address = document.createElement('p');
+                address.textContent = property.address;
+                popup.append(address);
+            }
+            const marker = L.marker([lat, lng], {
+                icon: L.divIcon({ className: 'rafa-map-pin', iconSize: [22, 22], iconAnchor: [11, 11] }),
+                title: property.title,
+            }).bindPopup(popup);
+            markers.addLayer(marker);
         });
 
-
-        var t = L.tileLayer('//{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-
-            maxZoom: 20,
-            subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
-        }).addTo(map);
-        var clusters = L.markerClusterGroup();
-        if (properties.length > 0) {
-            properties.forEach(element => {
-                var s = '<div class="marker-container"><div class="marker-card"><div class="front face"> <i class="fal fa-' + (element.type == 'commercial' ? 'building' : 'home') + '"></i> </div><div class="marker-arrow"></div></div></div>',
-                    a = L.marker([element.latitude, element.longitude], {
-                        icon: L.divIcon({
-                            html: s,
-                            className: 'open_steet_map_marker google_marker',
-                            iconSize: [40, 46],
-                            popupAnchor: [1, -35],
-                            iconAnchor: [20, 46],
-                        })
-                    });
-                let propertyUrl = baseURL + '/property/' + element.slug;
-                a.bindPopup('<div class="product-default p-0"> <figure class="product-img"> <a href="' + propertyUrl + '" class="lazy-container ratio ratio-1-1"> <img class="lazyload" src="assets/images/placeholder.png" data-src="' + baseURL + '/assets/img/property/featureds/' + element.featured_image + '" alt="Product"> </a></figure><div class="product-details"><h6 class="product-title"><a href="' + propertyUrl + '">' + element.title + '</a></h6><span class="product-location icon-start"><i class="fal fa-map-marker-alt"></i>' + element.address + '</span></div><span class="label text-capitalize">' + element.purpose + '</span></div>', jpopup_customOptions);
-                clusters.addLayer(a);
-                markers.push(a);
-                map.addLayer(clusters);
-            });
-
-            if (markers.length) {
-                var e = [];
-                for (var i in markers) {
-                    if (typeof markers[i]['_latlng'] == 'undefined') continue;
-                    var c = [markers[i].getLatLng()];
-                    e.push(c)
-                };
-                var r = L.latLngBounds(e);
-                map.fitBounds(r)
-            };
-            if (!markers.length) { }
-        } else {
-            map.setView(defaultCoordinates, defaultZoom);
-        }
-    }
-    window.activeMap = map;
-
-    var timerMap, ad_galleries, firstSet = !1,
-        mapRefresh = !0,
-        loadOnTab = !0,
-        zoomOnMapSearch = 9,
-        clusterConfig = null,
-        markerOptions = null,
-        mapDisableAutoPan = !1,
-        rent_inc_id = '55',
-        scrollWheelEnabled = !1,
-        myLocationEnabled = !0,
-        rectangleSearchEnabled = !0,
-        mapSearchbox = !0,
-        mapRefresh = !0,
-        map_main, styles, mapStyle = [{
-            'featureType': 'landscape',
-            'elementType': 'geometry.fill',
-            'stylers': [{
-                'color': '#fcf4dc'
-            }]
-        }, {
-            'featureType': 'landscape',
-            'elementType': 'geometry.stroke',
-            'stylers': [{
-                'color': '#c0c0c0'
-            }, {
-                'visibility': 'on'
-            }]
-        }];
-
-    var jpopup_customOptions = {
-        'maxWidth': 'initial',
-        'width': 'initial',
-        'className': 'popupCustom'
+        markers.addTo(map);
+        map.fitBounds(points.map(({ lat, lng }) => [lat, lng]), { padding: [26, 26], maxZoom: 15 });
     };
 
+    panel.ontoggle = () => {
+        if (panel.open) {
+            render();
+            window.activeMap?.invalidateSize({ pan: false });
+        }
+    };
+    render();
 }
+
+document.addEventListener('DOMContentLoaded', () => mapInitialize(properties));

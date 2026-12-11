@@ -1,18 +1,28 @@
-<section class="rafa-discovery" aria-labelledby="discovery-title">
+@php
+    $propertyFirst = $propertyFirst ?? false;
+    $heroProperty = $propertyFirst ? $properties->first(fn ($property) => filled($property->featured_image)) : null;
+@endphp
+<section @class(['rafa-discovery', 'rafa-discovery-property-first' => $propertyFirst]) aria-labelledby="discovery-title">
     <div class="container">
         <div class="rafa-discovery-grid">
             <div class="rafa-discovery-copy">
-                <span class="rafa-kicker">{{ __('Your next address in Morocco') }}</span>
+                @unless ($propertyFirst)
+                    <span class="rafa-kicker">{{ __('Your next address in Morocco') }}</span>
+                @endunless
                 <h1 id="discovery-title">{{ $heroStatic->title ?? __('Find a place to call home.') }}</h1>
                 <p>{{ __('Rent, buy or publish a property. Start with the city that matters to you.') }}</p>
-                <div class="rafa-discovery-links">
-                    <a href="{{ route('frontend.properties', ['purpose' => 'sale']) }}">{{ __('I want to buy') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                    <a href="{{ route('frontend.properties', ['purpose' => 'rent']) }}">{{ __('I want to rent') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </div>
+                @unless ($propertyFirst)
+                    <div class="rafa-discovery-links">
+                        <a href="{{ route('frontend.properties', ['purpose' => 'sale']) }}">{{ __('I want to buy') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <a href="{{ route('frontend.properties', ['purpose' => 'rent']) }}">{{ __('I want to rent') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                @endunless
             </div>
             <div class="rafa-discovery-photo">
-                <img src="{{ asset('assets/img/hero/static/' . $heroImg) }}" alt="" fetchpriority="high">
-                <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{ __('Across Morocco') }}</span>
+                <img src="{{ $heroProperty ? asset('assets/img/property/featureds/' . $heroProperty->featured_image) : asset('assets/img/hero/static/' . $heroImg) }}" alt="" fetchpriority="high">
+                @unless ($propertyFirst)
+                    <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{ __('Across Morocco') }}</span>
+                @endunless
             </div>
         </div>
         <div class="rafa-search-panel">
@@ -57,8 +67,6 @@
         </div>
     </div>
 </section>
-<section class="rafa-pathways container" aria-label="{{ __('How can we help?') }}">
-    <a href="{{ route('frontend.properties') }}" class="rafa-pathway"><span class="rafa-path-icon"><i class="fas fa-home" aria-hidden="true"></i></span><div><h2>{{ __('Find your home') }}</h2><p>{{ __('Explore properties by city, budget and property type.') }}</p></div><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="{{ Auth::guard('vendor')->check() ? route('vendor.property_management.type') : route('vendor.signup') }}" class="rafa-pathway"><span class="rafa-path-icon"><i class="fas fa-plus" aria-hidden="true"></i></span><div><h2>{{ __('Publish a property') }}</h2><p>{{ __('Create your professional account, then add your listing.') }}</p></div><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-    <a href="{{ route('contact') }}" class="rafa-pathway"><span class="rafa-path-icon"><i class="fas fa-comment-dots" aria-hidden="true"></i></span><div><h2>{{ __('Need a hand?') }}</h2><p>{{ __('Tell us about your property project. We can help you get started.') }}</p></div><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-</section>
+@unless ($propertyFirst)
+    @include('frontend.partials.discovery-pathways')
+@endunless

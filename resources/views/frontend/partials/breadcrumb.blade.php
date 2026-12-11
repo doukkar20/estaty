@@ -1,15 +1,12 @@
-<!-- Page title start-->
-<div class="page-title-area header-next">
-    <img class="lazyload blur-up bg-img" src="{{ asset('assets/img/' . $breadcrumb) }}">
+﻿<div class="rafa-interior-heading">
     <div class="container">
-        <div class="content text-center">
-            <h1 class="color-white"> {{ !empty($title) ? $title : '' }}</h1>
-            <ul class="list-unstyled">
-                <li class="d-inline-block"><a href="{{ route('index') }}">{{ __('Home') }}</a></li>
-                <li class="d-inline-block"> >> </li>
-                <li class="d-inline-block active">{{ !empty($subtitle) ? $subtitle : '' }}</li>
-            </ul>
-        </div>
+        <nav aria-label="{{ __('Navigation') }}">
+            <a href="{{ route('index') }}">{{ __('Home') }}</a>
+            @if (filled($subtitle ?? null) && $subtitle !== ($title ?? null))
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ $subtitle }}</span>
+            @endif
+        </nav>
+        <h1>{{ $title ?? '' }}</h1>
     </div>
 </div>
-<!-- Page title end-->
