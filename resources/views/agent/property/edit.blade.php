@@ -97,7 +97,7 @@
                                 </div>
 
                                 <form action="{{ route('agent.property.imagesstore') }}" id="my-dropzone"
-                                    enctype="multipart/formdata" class="dropzone create">
+                                    enctype="multipart/form-data" class="dropzone create">
                                     @csrf
                                     <div class="fallback">
                                         <input name="file" type="file" multiple />
@@ -215,12 +215,12 @@
                                                 @foreach ($propertyCategories as $category)
                                                     <option value="{{ $category->id }}"
                                                         {{ $property->category_id == $category->id ? 'selected' : '' }}>
-                                                        {{ $category->categoryContent->name }}</option>
+                                                        {{ $category->categoryContent->name ?? "#" . $category->id }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
                                     </div>
-                                    @if ($settings->property_country_status == 1)
+                                    @if (config('morocco.enabled') || $settings->property_country_status == 1)
                                         <div class="col-lg-3">
                                             <div class="form-group ">
 
@@ -233,13 +233,13 @@
                                                     @foreach ($propertyCountries as $country)
                                                         <option value="{{ $country->id }}"
                                                             {{ $property->country_id == $country->id ? 'selected' : '' }}>
-                                                            {{ $country->countryContent->name }}</option>
+                                                            {{ $country->countryContent->name ?? "#" . $country->id }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                         </div>
                                     @endif
-                                    @if ($settings->property_state_status == 1)
+                                    @if (config('morocco.enabled') || $settings->property_state_status == 1)
                                         <div class="col-lg-3 state"
                                             @if (empty($property->state_id)) style="display:none;"@else style="display:block !important;" @endif>
                                             <div class="form-group">
@@ -253,7 +253,7 @@
                                                         @foreach ($propertyStates as $state)
                                                             <option value="{{ $state->id }}"
                                                                 {{ $property->state_id == $state->id ? 'selected' : '' }}>
-                                                                {{ $state?->stateContent->name }}</option>
+                                                                {{ $state?->stateContent->name ?? "#" . $state->id }}</option>
                                                         @endforeach
                                                     @endif
 
@@ -274,7 +274,7 @@
                                                     @foreach ($propertyCities as $city)
                                                         <option value="{{ $property->city_id }}"
                                                             {{ $property->city_id == $city->id ? 'selected' : '' }}>
-                                                            {{ $city?->cityContent->name }}</option>
+                                                            {{ $city?->cityContent->name ?? "#" . $city->id }}</option>
                                                     @endforeach
                                                 @endif
                                             </select>
@@ -293,7 +293,7 @@
                                                     <option value="{{ $amenity->id }}"
                                                         @foreach ($propertyAmenities as $propertyAmenity) 
                                                             {{ $propertyAmenity->amenity_id == $amenity->id ? 'selected' : '' }} @endforeach>
-                                                        {{ $amenity->amenityContent->name }}</option>
+                                                        {{ $amenity->amenityContent->name ?? "#" . $amenity->id }}</option>
                                                 @endforeach
                                             </select>
 

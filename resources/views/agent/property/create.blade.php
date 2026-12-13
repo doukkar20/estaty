@@ -155,12 +155,12 @@
 
                                                 @foreach ($propertyCategories as $category)
                                                     <option value="{{ $category->id }}">
-                                                        {{ $category->categoryContent->name }}</option>
+                                                        {{ $category->categoryContent->name ?? "#". $category->id }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
                                     </div>
-                                    @if ($settings->property_country_status == 1)
+                                    @if (config('morocco.enabled') || $settings->property_country_status == 1)
                                         <div class="col-lg-3">
                                             <div class="form-group">
 
@@ -173,13 +173,13 @@
 
                                                     @foreach ($propertyCountries as $country)
                                                         <option value="{{ $country->id }}">
-                                                            {{ $country->countryContent->name }}</option>
+                                                            {{ $country->countryContent->name ?? "#". $country->id }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                         </div>
                                     @endif
-                                    @if ($settings->property_state_status == 1)
+                                    @if (config('morocco.enabled') || $settings->property_state_status == 1)
                                         <div class="col-lg-3 state">
                                             <div class="form-group  ">
 
@@ -190,7 +190,7 @@
                                                     </option>
                                                     @foreach ($states as $state)
                                                         <option value="{{ $state->id }}">
-                                                            {{ $state->stateContent->name }}</option>
+                                                            {{ $state->stateContent->name ?? "#". $state->id }}</option>
                                                     @endforeach
 
                                                 </select>
@@ -205,10 +205,10 @@
                                             <select name="city_id" class="form-control city_id js-example-basic-single3">
                                                 <option selected disabled>{{ __('Select City') }}
                                                 </option>
-                                                @if ($settings->property_state_status == 0 && $settings->property_country_status == 0)
+                                                @if (!config('morocco.enabled') && $settings->property_state_status == 0 && $settings->property_country_status == 0)
                                                     @foreach ($cities as $city)
                                                         <option value="{{ $city->id }}">
-                                                            {{ $city->cityContent->name }}</option>
+                                                            {{ $city->cityContent->name ?? "#". $city->id }}</option>
                                                     @endforeach
                                                 @endif
                                             </select>
@@ -224,7 +224,7 @@
                                                 </option>
                                                 @foreach ($amenities as $amenity)
                                                     <option value="{{ $amenity->id }}">
-                                                        {{ $amenity->amenityContent->name }}</option>
+                                                        {{ $amenity->amenityContent->name ?? "#". $amenity->id }}</option>
                                                 @endforeach
                                             </select>
 

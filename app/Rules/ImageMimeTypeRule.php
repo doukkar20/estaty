@@ -38,7 +38,7 @@ class ImageMimeTypeRule implements Rule
       $allowedExtensions = array('jpg', 'jpeg', 'png');
     }
 
-    $fileExtension = $image->getClientOriginalExtension();
+    $fileExtension = strtolower($image->getClientOriginalExtension());
 
     if (in_array($fileExtension, $allowedExtensions)) {
       return true;

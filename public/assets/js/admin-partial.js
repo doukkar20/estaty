@@ -250,7 +250,14 @@ $(document).ready(function () {
   // Form Submit with AJAX Request Start
   $("#PropertySubmit").on('click', function (e) {
 
-    $(e.target).attr('disabled', true);
+    e.preventDefault();
+    const gallery = document.getElementById('my-dropzone')?.dropzone;
+    if (gallery && (gallery.getUploadingFiles().length || gallery.getQueuedFiles().length)) {
+      $('#errslider_images').text('Please wait for the photos to finish uploading.');
+      return;
+    }
+    $('#errslider_images').empty();
+    const button = $(this).prop('disabled', true);
     $(".request-loader").addClass("show");
 
     if ($(".iconpicker-component").length > 0) {
@@ -270,7 +277,9 @@ $(document).ready(function () {
 
       if ($(this).hasClass('summernote')) {
         let tmcId = $toInput.attr('id');
-        let content = tinyMCE.get(tmcId).getContent();
+        const editor = window.tinymce && window.tinymce.get(tmcId);
+        if (!editor || !editor.initialized) return;
+        let content = editor.getContent();
         fd.delete($(this).attr('name'));
         fd.append($(this).attr('name'), content);
       }
@@ -283,7 +292,7 @@ $(document).ready(function () {
       contentType: false,
       processData: false,
       success: function (data) {
-        $(e.target).attr('disabled', false);
+        button.prop('disabled', false);
         $('.request-loader').removeClass('show');
 
         $('.em').each(function () {
@@ -321,24 +330,23 @@ $(document).ready(function () {
       },
       error: function (error) {
 
-        if (error.responseJSON.deactive) {
-
-          deactive(error)
-          $('.request-loader').removeClass('show');
-          return
-        }
-        let errors = ``;
-
-        for (let x in error.responseJSON.errors) {
-          errors += `<li>
-                <p class="text-danger mb-0">${error.responseJSON.errors[x][0]}</p>
-              </li>`;
-        }
-
-        $('#carErrors ul').html(errors);
-        $('#carErrors').show();
-
+        button.prop('disabled', false);
         $('.request-loader').removeClass('show');
+        const response = error.responseJSON || {};
+        if (response.deactive) {
+          deactive(error);
+          return;
+        }
+
+        const messages = Object.values(response.errors || {}).flat();
+        if (!messages.length) {
+          messages.push(error.status === 413 ? 'Photos too large. Try smaller files.'
+            : error.status === 419 ? 'Session expired. Sign in again.'
+            : 'Could not confirm the save. Check your listings before retrying.');
+        }
+        const list = $('#carErrors ul').empty();
+        messages.forEach(message => $('<li>').text(message).appendTo(list));
+        $('#carErrors').show();
 
         $('html, body').animate({
           scrollTop: $('#carErrors').offset().top - 100
@@ -346,7 +354,6 @@ $(document).ready(function () {
       }
 
     });
-    $(e.target).attr('disabled', false);
   });
   $("#PropertySubmit2").on('click', function (e) {
 

@@ -30,7 +30,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Validator;
 use Purifier;
 
 class PropertyController extends Controller
@@ -117,22 +116,15 @@ class PropertyController extends Controller
 
     public function imagesstore(Request $request)
     {
-        $img = $request->file('file');
-        $allowedExts = array('jpg', 'png', 'jpeg', 'svg', 'webp');
-        $rules = [
-            'file' => [
-                function ($attribute, $value, $fail) use ($img, $allowedExts) {
-                    $ext = $img->getClientOriginalExtension();
-                    if (!in_array($ext, $allowedExts)) {
-                        return $fail("Only png, jpg, jpeg images are allowed");
-                    }
-                },
-            ]
-        ];
-        $validator = Validator::make($request->all(), $rules);
-        if ($validator->fails()) {
-            $validator->getMessageBag()->add('error', 'true');
-            return response()->json($validator->errors());
+        $request->validate([
+            'file' => ['bail', 'required', 'image', 'mimes:jpg,jpeg,png,webp', function ($attribute, $image, $fail) {
+                if (!in_array(strtolower($image->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $fail('Please select a JPEG, PNG or WebP photo.');
+                }
+            }],
+        ]);
+        if ($request->filled('property_id')) {
+            Property::where('agent_id', Auth::guard('agent')->id())->findOrFail($request->property_id);
         }
         $imageName = UploadFile::store(public_path('assets/img/property/slider-images/'), $request->file('file'));
 
@@ -149,7 +141,7 @@ class PropertyController extends Controller
 
         $pi = PropertySliderImage::findOrFail($request->fileid);
         $imageCount = PropertySliderImage::where('property_id', $pi->property_id)->get()->count();
-        if ($imageCount > 1) {
+        if (!$pi->property_id || $imageCount > 1) {
             @unlink(public_path('assets/img/property/slider-images/') . $pi->image);
             $pi->delete();
             return $pi->id;
@@ -177,7 +169,7 @@ class PropertyController extends Controller
             $agent = Agent::findorFail(Auth::guard('agent')->user()->id);
 
             $featuredImgURL = $request->featured_image;
-            if (request()->hasFile('featured_image')) {
+            if ($request->hasFile('featured_image')) {
                 $featuredImgName = UploadFile::store(public_path('assets/img/property/featureds'), $featuredImgURL);
             }
 
@@ -185,7 +177,7 @@ class PropertyController extends Controller
 
             $floorPlanningImage = null;
             $videoImage = null;
-            if (request()->hasFile('floor_planning_image')) {
+            if ($request->hasFile('floor_planning_image')) {
                 $floorPlanningImage = UploadFile::store(public_path('assets/img/property/plannings'), $request->floor_planning_image);
             }
             if ($request->hasFile('video_image')) {
@@ -285,7 +277,7 @@ class PropertyController extends Controller
 
     public function updateStatus(Request $request)
     {
-        $property = Property::findOrFail($request->propertyId);
+        $property = Property::where('agent_id', Auth::guard('agent')->id())->findOrFail($request->propertyId);
 
         if ($request->status == 1) {
             $property->update(['status' => 1]);

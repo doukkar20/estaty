@@ -13,6 +13,12 @@
       url: storeUrl,
       maxFiles: galleryImages,
       success: function (file, response) {
+        if (!response || !Number.isInteger(Number(response.file_id)) || Number(response.file_id) < 1) {
+          this.removeFile(file);
+          $("#errslider_images").text(response && response.file ? response.file[0] : 'Photo upload failed. Please try again.');
+          return;
+        }
+        $("#errslider_images").empty();
         $("#sliders").append(`<input type="hidden" name="slider_images[]" id="slider${response.file_id}" value="${response.file_id}">`);
 
         // Create the remove button
@@ -34,11 +40,6 @@
         // Add the button to the file preview element.
         file.previewElement.appendChild(removeButton);
 
-        if (typeof response.error != 'undefined') {
-          if (typeof response.file != 'undefined') {
-            document.getElementById('errpreimg').innerHTML = response.file[0];
-          }
-        }
       },
 
     };

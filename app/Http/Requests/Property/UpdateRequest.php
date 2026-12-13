@@ -54,8 +54,8 @@ class UpdateRequest extends FormRequest
             'amenities' => 'required',
             'category_id' => 'required',
             'city_id' => 'required',
-            'latitude' => ['required', 'numeric', 'regex:/^[-]?((([0-8]?[0-9])\.(\d+))|(90(\.0+)?))$/'],
-            'longitude' => ['required', 'numeric', 'regex:/^[-]?((([1]?[0-7]?[0-9])\.(\d+))|([0-9]?[0-9])\.(\d+)|(180(\.0+)?))$/']
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
 
         ];
         $basicSettings = Basic::select('property_state_status', 'property_country_status')->first();
