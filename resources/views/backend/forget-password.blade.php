@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="{{ asset('assets/css/atlantis.css') }}">
 
   {{-- admin-login css also using for forget password --}}
-  <link rel="stylesheet" href="{{ asset('assets/css/admin-login.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/rafa-fonts.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/admin-login.css') }}?v=20261227">
 
 
 </head>
@@ -28,25 +29,24 @@
 <body>
   {{-- forget password form start --}}
   <div class="forget-page">
-    @if (!empty($websiteInfo->logo))
-      <div class="text-center mb-4">
-        <img class="login-logo" src="{{ asset('assets/img/' . $websiteInfo->logo) }}" alt="RAFAIMMOBILIER">
-      </div>
-    @endif
-
     <div class="form">
+      @if (!empty($websiteInfo->logo))
+        <img class="login-logo" src="{{ asset('assets/img/' . $websiteInfo->logo) }}" alt="RAFAIMMOBILIER">
+      @endif
+      <h1>{{ __('Reset your password') }}</h1>
       <form class="forget-password-form" action="{{ route('admin.mail_for_forget_password') }}" method="POST">
         @csrf
-        <input type="email" name="email" placeholder="Enter Your Email" value="{{ old('email') }}" />
+        <label for="email">{{ __('Email') }}</label>
+        <input type="email" id="email" name="email" autocomplete="email" value="{{ old('email') }}" required>
         @if ($errors->has('email'))
           <p class="text-danger text-left">{{ $errors->first('email') }}</p>
         @endif
 
-        <button type="submit" class="mt-2">{{ __('proceed') }}</button>
+        <button type="submit" >{{ __('Send a new password') }}</button>
       </form>
 
       <a class="back-to-login" href="{{ route('admin.login') }}">
-        &lt;&lt; {{ __('Back') }}
+        {{ __('Back to login') }}
       </a>
     </div>
   </div>

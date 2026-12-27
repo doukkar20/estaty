@@ -1,0 +1,117 @@
+/* Homepage. Uses the public site's tokens (--rx-*, --color-primary). */
+.rafa-front { color: var(--rx-ink); }
+.rafa-front :is(h1, h2, h3, p, ul, li, strong, small) { margin: 0; }
+.rafa-front ul { padding: 0; list-style: none; }
+.rafa-front :is(a, button, select):focus-visible { outline: 3px solid #bd9140; outline-offset: 4px; }
+.rafa-frontend:not([dir="rtl"]) .rafa-front :is(h1, h2) { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: -.025em; }
+
+/* Hero */
+.rafa-front-hero { padding: clamp(28px, 4vw, 52px) 0 clamp(28px, 3vw, 40px); background: var(--rx-paper); overflow: hidden; }
+.rafa-front-intro { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; gap: 16px 48px; }
+.rafa-front h1 { color: var(--rx-ink); font-size: clamp(38px, 5vw, 66px); line-height: 1.04; text-wrap: balance; }
+.rafa-front-intro p { max-width: 38ch; padding-bottom: 8px; color: var(--rx-muted); font-size: 17px; line-height: 1.6; }
+.rafa-front-search { display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: end; gap: 18px; margin: clamp(22px, 2.6vw, 34px) 0; padding: 18px 20px; border: 1px solid var(--rx-line); border-radius: 14px; background: #fff; }
+.rafa-front-search > div > label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.rafa-front-search > div { min-width: 0; }
+.rafa-front-search .select2-container { width: 100% !important; }
+.rafa-front-purpose { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-width: 190px; height: 50px; margin: 0; padding: 4px; border: 0; border-radius: 9px; background: var(--rx-paper); }
+.rafa-front-purpose::before { content: ""; position: absolute; inset-block: 4px; inset-inline-start: 4px; width: calc(50% - 4px); border-radius: 6px; background: var(--color-primary); transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
+.rafa-front-purpose:has(input:last-of-type:checked)::before { transform: translateX(100%); }
+[dir="rtl"] .rafa-front-purpose:has(input:last-of-type:checked)::before { transform: translateX(-100%); }
+.rafa-front-purpose input { position: absolute; opacity: 0; }
+.rafa-front-purpose label { position: relative; display: grid; place-items: center; margin: 0; border-radius: 6px; color: var(--rx-muted); font-size: 15px; font-weight: 650; cursor: pointer; transition: color .2s; }
+.rafa-front-purpose input:checked + label { color: #fff; }
+.rafa-front-purpose input:focus-visible + label { outline: 3px solid #bd9140; outline-offset: 2px; }
+
+/* City arcade: the open arch is wider and shows more of the same photo */
+.rafa-front .rafa-arcade { display: flex; gap: 12px; }
+.rafa-arcade li { flex: 1 1 0; min-width: 0; transition: flex-grow .55s cubic-bezier(.3, .8, .3, 1); }
+.rafa-arcade li.is-open { flex-grow: 3; }
+.rafa-arcade a { display: block; color: var(--rx-ink); }
+.rafa-arch { position: relative; display: block; height: clamp(280px, 27vw, 390px); border-radius: 999px 999px 0 0; overflow: hidden; background: #cddcdd; }
+.rafa-arch img { position: absolute; top: 0; left: 50%; width: 350px; max-width: none; height: 100%; object-fit: cover; object-position: center 34%; transform: translateX(-50%); }
+.rafa-arcade.is-waiting .rafa-arch { clip-path: inset(100% 0 0 0); }
+.rafa-arcade strong { display: block; margin-top: 12px; font-size: 16px; font-weight: 650; white-space: nowrap; }
+.rafa-arcade .is-open strong { text-decoration: underline; text-decoration-color: var(--rx-gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.rafa-arcade small { display: block; margin-top: 4px; color: var(--rx-muted); font-size: 14px; white-space: nowrap; }
+.rafa-front-cities { padding-top: 18px; color: var(--rx-muted); }
+.rafa-front-cities a { margin-inline-start: 12px; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Listings: the newest one leads */
+.rafa-front .rafa-home-listings { padding-block: clamp(44px, 6vw, 80px) 0; }
+.rafa-front .rafa-home-listings-heading { margin-bottom: 24px; }
+.rafa-front-listings { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px 24px; }
+.rafa-front-listing { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.rafa-front-listing:first-child { grid-row: span 2; }
+.rafa-front-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--rx-paper); }
+.rafa-front-listing:first-child .rafa-front-photo { flex: 1; aspect-ratio: auto; min-height: 300px; }
+.rafa-front-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rafa-front-photo span { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; padding: 5px 11px; border-radius: 6px; background: #fff; font-size: 13px; font-weight: 600; }
+.rafa-front-details { display: grid; gap: 4px; padding-top: 14px; }
+.rafa-front-details h3 { font-size: 17px; font-weight: 650; line-height: 1.35; }
+.rafa-front-listing:first-child h3 { font-size: 24px; }
+.rafa-front-details h3 a { color: var(--rx-ink); }
+.rafa-front-details h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.rafa-front-details h3 a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.rafa-front-details p, .rafa-front-details ul { color: var(--rx-muted); font-size: 15px; line-height: 1.5; }
+.rafa-front-details ul { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.rafa-front-details strong { margin-top: 2px; font-size: 17px; }
+.rafa-front-heart { position: absolute; z-index: 1; inset-block-start: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--rx-ink); }
+.rafa-front-heart svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.rafa-front-heart:hover { color: #b8382a; }
+.rafa-front-heart.is-saved { color: #b8382a; }
+.rafa-front-heart.is-saved svg { fill: currentColor; }
+
+/* Property types and publishing */
+.rafa-front-types { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(52px, 7vw, 96px) clamp(24px, 3vw, 40px); }
+.rafa-front-types h2 { font-size: clamp(26px, 2.8vw, 36px); line-height: 1.15; }
+.rafa-front-types ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 28px; margin-top: 20px; }
+.rafa-front-types li a { display: block; padding: 13px 0; border-bottom: 1px solid var(--rx-line); color: var(--rx-ink); font-size: 18px; background: linear-gradient(var(--rx-gold), var(--rx-gold)) bottom left / 0 2px no-repeat; transition: background-size .3s ease-out; }
+[dir="rtl"] .rafa-front-types li a { background-position: bottom right; }
+.rafa-front-types li a:is(:hover, :focus-visible) { background-size: 100% 2px; }
+.rafa-front-publish { padding: clamp(26px, 3vw, 40px); border-radius: 14px; background: var(--rx-ink); }
+.rafa-front .rafa-front-publish h2 { color: #fff; }
+.rafa-front-publish p { margin: 10px 0 24px; color: #ccd9df; font-size: 16px; line-height: 1.6; }
+.rafa-front-publish .rafa-button { border-color: #fff; background: #fff; color: var(--rx-ink); }
+.rafa-front-publish .rafa-button:hover { border-color: #e6cd9d; background: #e6cd9d; }
+
+@media (max-width: 1199px) {
+  .rafa-front-listings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rafa-front-listing:first-child { grid-row: auto; grid-column: 1 / -1; }
+  .rafa-front-listing:first-child .rafa-front-photo { flex: none; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 991px) {
+  .rafa-front-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rafa-front-purpose { grid-column: 1 / -1; width: min(100%, 280px); }
+  .rafa-front-search .rafa-button { grid-column: 1 / -1; }
+  .rafa-front-types { grid-template-columns: minmax(0, 1fr); }
+  /* Arches scroll sideways instead of opening */
+  .rafa-front .rafa-arcade { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .rafa-arcade::-webkit-scrollbar { display: none; }
+  .rafa-arcade li, .rafa-arcade li.is-open { flex: 0 0 148px; scroll-snap-align: start; }
+  .rafa-arch { height: 230px; }
+  .rafa-arch img { width: 100%; }
+  .rafa-arcade .is-open strong { text-decoration: none; }
+}
+@media (max-width: 575px) {
+  .rafa-front-intro { grid-template-columns: minmax(0, 1fr); }
+  .rafa-front-search { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .rafa-front-purpose { width: 100%; }
+  .rafa-front-listings { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rafa-front-listing:first-child .rafa-front-photo { aspect-ratio: 4 / 3; min-height: 0; }
+  .rafa-front-listing:not(:first-child) { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; }
+  .rafa-front-listing:not(:first-child) .rafa-front-photo { aspect-ratio: 1; }
+  .rafa-front-listing:not(:first-child) .rafa-front-photo span { display: none; }
+  .rafa-front-listing:not(:first-child) .rafa-front-details { padding: 0; align-content: center; }
+  .rafa-front-listing:not(:first-child) .rafa-front-heart { inset-block-start: 6px; inset-inline: auto; margin-inline-start: 78px; }
+}
+@media (prefers-reduced-motion: reduce) { .rafa-front * { transition: none !important; } }
+
+/* Search fields (Select2 and the plain select it replaces) */
+.rafa-front-search :is(.select2-selection--single, select.form-control) { height: 50px; padding: 10px 12px; border: 1px solid #b9cacd; border-radius: 8px; background: #fff; }
+.rafa-front-search .select2-selection__rendered { padding-inline: 2px 22px; color: var(--rx-ink); font-size: 15px; line-height: 28px; }
+.rafa-front-search .select2-selection__arrow { top: 0; height: 48px; }
+.rafa-front-search .select2-container--focus .select2-selection--single { outline: 3px solid #bd9140; outline-offset: 2px; }
+
+/* These sections stay at full contrast; the arcade is the page's one entrance. */
+.rafa-home-page .rafa-front :is(.rafa-home-listings-heading, .rafa-home-team, .rafa-home-guide-steps) { animation: none; opacity: 1; }

@@ -53,7 +53,7 @@ class SupportTicketController extends Controller
     {
         $rules = [
             'subject' => 'required',
-            'email' => 'required',
+            'email' => 'required|email',
             'description' => 'required',
         ];
         if ($request->hasFile('attachment')) {
@@ -62,24 +62,23 @@ class SupportTicketController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator->getMessageBag());
+            return redirect()->back()->withErrors($validator->getMessageBag())->withInput();
         }
 
-        $in = $request->all();
+        $in = $request->only(['subject', 'email']);
         $in['user_id'] = Auth::guard('web')->user()->id;
         $in['user_type'] = 'user';
         $file = $request->file('attachment');
         if ($file) {
-            $extension = $file->getClientOriginalExtension();
             $directory = public_path('assets/admin/img/support-ticket/attachment/');
-            $fileName = uniqid() . '.' . $extension;
+            $fileName = uniqid() . '.zip';
             @mkdir($directory, 0775, true);
             $file->move($directory, $fileName);
             $in['attachment'] = $fileName;
         }
         $in['description'] = Purifier::clean($request->description, 'youtube');
         SupportTicket::create($in);
-        Session::flash('success', 'Ticket has been submitted successfully.');
+        Session::flash('success', __('Ticket has been submitted successfully.'));
         return back();
     }
 
@@ -100,7 +99,7 @@ class SupportTicketController extends Controller
         if ($bex->support_ticket_status == 0) {
             return back();
         }
-        $queryResult['ticket'] = SupportTicket::where('id', $id)->firstOrFail();
+        $queryResult['ticket'] = $this->ownTicket($id);
 
         return view('frontend.user.support_ticket.message', $queryResult);
     }
@@ -111,6 +110,7 @@ class SupportTicketController extends Controller
         if ($s_status->support_ticket_status != 'active') {
             return redirect()->route('user.dashboard');
         }
+        $this->ownTicket($id);
         $file = $request->file('file');
         $allowedExts = array('zip');
         $rules = [
@@ -132,7 +132,7 @@ class SupportTicketController extends Controller
         ];
 
         $request->validate($rules, $messages);
-        $input = $request->all();
+        $input = [];
 
         $input['reply'] = Purifier::clean($request->reply, 'youtube');
         $input['type'] = 1;
@@ -153,7 +153,13 @@ class SupportTicketController extends Controller
             'last_message' => Carbon::now()
         ]);
 
-        Session::flash('success', 'Message Sent Successfully');
+        Session::flash('success', __('Message Sent Successfully'));
         return back();
+    }
+
+    /** Customers may only open and answer their own tickets. */
+    private function ownTicket($id): SupportTicket
+    {
+        return SupportTicket::where([['user_id', Auth::guard('web')->id()], ['user_type', 'user']])->findOrFail($id);
     }
 }

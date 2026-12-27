@@ -51,45 +51,52 @@
     const heading = card && card.querySelector('.card-title');
     table.setAttribute('aria-label', heading ? heading.textContent.trim() : 'Table');
   });
-  // Chart.js 2 adapter. The individual dashboards supply their server data.
+  // Chart.js 2 adapter. Monthly totals are separate amounts, so they are drawn as columns.
   window.RafaCharts = {
-    line: function (id, labels, values, label, color) {
+    monthly: function (id, labels, values, options) {
       const canvas = document.getElementById(id);
       if (!canvas || typeof window.Chart !== 'function') return;
       const points = Array.isArray(values) ? values.map(function (value) {
         const number = Number(value);
         return Number.isFinite(number) ? number : 0;
       }) : [];
+      const holder = canvas.closest('.rafa-chart');
+      if (!points.some(function (number) { return number > 0; })) {
+        const message = holder && holder.querySelector('.rafa-chart-empty');
+        if (message) { message.hidden = false; canvas.parentElement.hidden = true; }
+        return;
+      }
       const dark = document.body.dataset.backgroundColor === 'dark';
-      const text = dark ? '#acbbcd' : '#617184';
-      const grid = dark ? '#304357' : '#edf0f4';
+      const text = dark ? '#a9b9cc' : '#566880';
+      const locale = document.documentElement.lang || undefined;
+      const format = function (value) { return Number(value).toLocaleString(locale); };
+      const heading = holder && holder.querySelector('h2');
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', label + ': ' + points.reduce(function (sum, number) { return sum + number; }, 0));
+      canvas.setAttribute('aria-label', (heading ? heading.textContent.trim() + '. ' : '') + labels.map(function (label, index) {
+        return label + ' ' + format(points[index]);
+      }).join(', '));
       const context = canvas.getContext('2d');
       if (!context) return;
-      const chart = new window.Chart(context, {
-        type: 'line',
-        data: { labels: labels, datasets: [{ label: label, data: points, borderColor: color, backgroundColor: 'transparent',
-          pointBackgroundColor: color, pointBorderColor: dark ? '#172b40' : '#fff', pointBorderWidth: 2,
-          pointRadius: 3, pointHoverRadius: 6, borderWidth: 3, fill: false, lineTension: 0.3 }] },
+      window.Chart.defaults.global.defaultFontFamily = '"Readex Pro", system-ui, sans-serif';
+      return new window.Chart(context, {
+        type: 'bar',
+        data: { labels: labels, datasets: [{ data: points, backgroundColor: dark ? options.dark : options.light, maxBarThickness: 24 }] },
         options: {
           responsive: true, maintainAspectRatio: false,
-          animation: { duration: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 },
+          animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 },
           legend: { display: false },
-          tooltips: { mode: 'index', intersect: false, backgroundColor: '#102b46', xPadding: 12, yPadding: 12, cornerRadius: 8 },
-          scales: {
-            xAxes: [{ gridLines: { display: false }, ticks: { fontColor: text, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } }],
-            yAxes: [{ gridLines: { color: grid, drawBorder: false }, ticks: { beginAtZero: true, fontColor: text, maxTicksLimit: 5 } }]
+          tooltips: {
+            mode: 'index', intersect: false, displayColors: false, backgroundColor: '#091f3a', xPadding: 12, yPadding: 10, cornerRadius: 6,
+            callbacks: { label: function (item) { return format(item.yLabel); } }
           },
-          layout: { padding: { top: 14, right: 8, bottom: 4, left: 0 } }
+          scales: {
+            xAxes: [{ maxBarThickness: 24, gridLines: { display: false }, ticks: { fontColor: text, maxRotation: 0, autoSkip: true } }],
+            yAxes: [{ gridLines: { color: dark ? '#28415f' : '#e6ebf0', drawBorder: false, zeroLineColor: dark ? '#4a6484' : '#b9c5d1' },
+              ticks: { beginAtZero: true, fontColor: text, maxTicksLimit: 5, padding: 8, callback: function (value) { return Number.isInteger(value) ? format(value) : null; } } }]
+          },
+          layout: { padding: { top: 8 } }
         }
       });
-      if (points.every(function (number) { return number === 0; })) {
-        const card = canvas.closest('.card');
-        const message = card && card.querySelector('.rafa-chart-empty');
-        if (message) message.hidden = false;
-      }
-      return chart;
     }
   };
 }());

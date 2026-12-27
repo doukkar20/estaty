@@ -8,9 +8,12 @@ use App\Http\Helpers\BasicMailer;
 use App\Models\BasicSettings\Basic;
 use App\Models\BasicSettings\MailTemplate;
 use App\Models\Property\Wishlist;
+use App\Models\SupportTicket;
+use App\Models\SupportTicketStatus;
 use App\Models\User;
 use App\Rules\MatchEmailRule;
 use App\Rules\MatchOldPasswordRule;
+use App\Support\CustomerHomes;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -440,12 +443,11 @@ class UserController extends Controller
     $user = Auth::guard('web')->user();
 
     $queryResult['authUser'] = $user;
-    $queryResult['wishlists'] = Wishlist::where('user_id', $user->id)->get();
-    $queryResult['wishlistContents'] = \Illuminate\Support\Facades\DB::table('property_contents')
-      ->whereIn('property_id', $queryResult['wishlists']->pluck('property_id'))
-      ->where('language_id', $language->id)
-      ->select('property_id', 'title', 'slug')
-      ->get()->keyBy('property_id');
+    $queryResult['homes'] = CustomerHomes::saved($user->id, $language->id);
+    $queryResult['suggestions'] = CustomerHomes::suggestions($queryResult['homes'], $language->id);
+    $queryResult['tickets'] = SupportTicketStatus::value('support_ticket_status') === 'active'
+      ? SupportTicket::where([['user_id', $user->id], ['user_type', 'user']])->latest('id')->limit(3)->get()
+      : null;
 
     return view('frontend.user.dashboard', $queryResult);
   }
@@ -478,13 +480,16 @@ class UserController extends Controller
         'email',
         Rule::unique('users', 'email')->ignore(Auth::guard('web')->user()->id)
       ],
+      // Checks the file contents, not only its name: this folder is public.
+      'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
     ]);
 
     $authUser = Auth::guard('web')->user();
-    $in = $request->all();
+    // Never pass the whole request: it could carry account status or verification fields.
+    $in = $request->only(['name', 'username', 'email', 'phone', 'country', 'city', 'state', 'zip_code', 'address']);
     $file = $request->file('image');
     if ($file) {
-      $extension = $file->getClientOriginalExtension();
+      $extension = $file->extension();
       $directory = public_path('assets/img/users/');
       $fileName = uniqid() . '.' . $extension;
       @mkdir($directory, 0775, true);
@@ -494,7 +499,7 @@ class UserController extends Controller
 
     $authUser->update($in);
 
-    Session::flash('success', 'Your profile has been updated successfully.');
+    Session::flash('success', __('Your profile has been updated successfully.'));
 
     return redirect()->back();
   }
@@ -538,7 +543,7 @@ class UserController extends Controller
       'password' => Hash::make($request->new_password)
     ]);
 
-    Session::flash('success', 'Password updated successfully.');
+    Session::flash('success', __('Password updated successfully.'));
 
     return redirect()->back();
   }
@@ -553,16 +558,8 @@ class UserController extends Controller
     $information['pageHeading'] = $misc->getPageHeading($language);
 
     $queryResult['language'] = $language;
-    $user_id = Auth::guard('web')->user()->id;
-    $wishlists = Wishlist::where('user_id', $user_id)
-      ->get();
     $information['bgImg'] = $bgImg;
-    $information['wishlists'] = $wishlists;
-    $information['wishlistContents'] = \Illuminate\Support\Facades\DB::table('property_contents')
-      ->whereIn('property_id', $wishlists->pluck('property_id'))
-      ->where('language_id', $language->id)
-      ->select('property_id', 'title', 'slug')
-      ->get()->keyBy('property_id');
+    $information['homes'] = CustomerHomes::saved(Auth::guard('web')->id(), $language->id);
     return view('frontend.user.wishlist', $information);
   }
 
@@ -575,6 +572,9 @@ class UserController extends Controller
       $check = Wishlist::where('property_id', $id)->where('user_id', $user_id)->first();
 
       if (!empty($check)) {
+        if (request()->expectsJson()) {
+          return response()->noContent();
+        }
         $notification = array('message' => 'You already added this event into your wishlist..!', 'alert-type' => 'error');
         return back()->with($notification);
       } else {
@@ -582,7 +582,10 @@ class UserController extends Controller
         $add->property_id = $id;
         $add->user_id = $user_id;
         $add->save();
-        $notification = array('message' => 'Added to your wishlist successfully.', 'alert-type' => 'success');
+        if (request()->expectsJson()) {
+          return response()->noContent();
+        }
+        $notification = array('message' => __('Added to your saved homes.'), 'alert-type' => 'success');
         return back()->with($notification);
       }
     } else {
@@ -593,10 +596,14 @@ class UserController extends Controller
   public function remove_wishlist($id)
   {
     if (Auth::guard('web')->check()) {
-      $remove = Wishlist::where('property_id', $id)->first();
+      // Only the signed-in customer's own favourite may be removed.
+      $remove = Wishlist::where('property_id', $id)->where('user_id', Auth::guard('web')->id())->first();
       if ($remove) {
         $remove->delete();
-        $notification = array('message' => 'Removed From wishlist successfully..!', 'alert-type' => 'info');
+        if (request()->expectsJson()) {
+          return response()->noContent();
+        }
+        $notification = array('message' => __('Removed from your saved homes.'), 'alert-type' => 'info');
       } else {
         $notification = array('message' => 'Something went wrong', 'alert-type' => 'danger');
       }

@@ -1,90 +1,94 @@
-﻿@extends('backend.layout')
+@extends('backend.layout')
+
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-overview.css') }}?v=20261227">
+@endsection
 
 @section('content')
     @php
         $isOwner = is_null($roleInfo);
         $permissions = (array) json_decode($roleInfo?->permissions ?? '[]', true);
-        $canViewPayments = $isOwner || in_array('Total Earning', $permissions, true);
-        $canViewUsers = $isOwner || in_array('User Management', $permissions, true);
-        $metrics = [
-            [$canViewUsers, __('Users'), $totalUser, 'fas fa-user', 'admin.user_management.registered_users', []],
-            [$isOwner || in_array('Vendors Management', $permissions, true), __('Vendors'), $vendors, 'fas fa-building', 'admin.vendor_management.registered_vendor', []],
-            [$canViewPayments, __('Payment Logs'), $payment_log, 'fas fa-money-check-alt', 'admin.payment-log.index', []],
-            [$isOwner || in_array('Blog Management', $permissions, true), __('Blog'), $totalBlog, 'fas fa-file-alt', 'admin.blog_management.blogs', ['language' => $defaultLang->code]],
-            [$canViewUsers, __('Subscribers'), $totalSubscriber, 'fas fa-bell', 'admin.user_management.subscribers', []],
-        ];
+        $can = fn ($permission) => $isOwner || in_array($permission, $permissions, true);
+        $canViewPayments = $can('Total Earning');
+        $canViewUsers = $can('User Management');
+        $name = $authAdmin->first_name ?: $authAdmin->username;
+        $listingsUrl = route('admin.property_management.properties', ['language' => $defaultLang->code]);
+        $entries = collect([
+            [$canViewUsers, __('Users'), $totalUser, route('admin.user_management.registered_users')],
+            [$can('Vendors Management'), __('Vendors'), $vendors, route('admin.vendor_management.registered_vendor')],
+            [$canViewUsers, __('Subscribers'), $totalSubscriber, route('admin.user_management.subscribers')],
+            [$canViewPayments, __('Payment Logs'), $payment_log, route('admin.payment-log.index')],
+            [$can('Blog Management'), __('Blog'), $totalBlog, route('admin.blog_management.blogs', ['language' => $defaultLang->code])],
+        ])->filter(fn ($entry) => $entry[0])->map(fn ($entry) => array_slice($entry, 1));
     @endphp
-    <div class="rafa-admin-home">
-        <section class="rafa-admin-hero" aria-labelledby="admin-home-title">
-            <div>
-                <h1 id="admin-home-title">{{ __('Dashboard') }}</h1>
-                <p>{{ $authAdmin->first_name ?: $authAdmin->username }}</p>
-            </div>
-            <a class="rafa-admin-primary" href="{{ $isOwner ? route('admin.property_management.type') : route('admin.edit_profile') }}">
-                <i class="{{ $isOwner ? 'fas fa-plus' : 'fas fa-user' }}" aria-hidden="true"></i>
-                {{ $isOwner ? __('Publish a property') : __('Edit profile') }}
-            </a>
-        </section>
-
+    <div class="rafa-home">
         @if ($isOwner)
-            <section aria-labelledby="admin-listings-title">
-                <h2 id="admin-listings-title">{{ __('Properties') }}</h2>
-                <div class="rafa-admin-listing-grid">
-                    <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route('admin.property_management.properties', ['language' => $defaultLang->code]) }}">
-                        <i class="fas fa-home" aria-hidden="true"></i>
-                        <strong>{{ $activeListings }}</strong>
-                        <span>{{ __('Active listings') }}</span>
-                    </a>
-                    <div class="rafa-admin-panel">
-                        <i class="fas fa-clock" aria-hidden="true"></i>
-                        <strong>{{ $pendingListings }}</strong>
-                        <span>{{ __('Pending approval') }}</span>
-                    </div>
-                    <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route('admin.property_message.index') }}">
-                        <i class="fas fa-envelope" aria-hidden="true"></i>
-                        <span>{{ __('Read inquiries') }}</span>
-                    </a>
-                </div>
-            </section>
-        @endif
+            @include('partials.rafa-home-hero', [
+                'name' => $name,
+                'active' => $activeListings,
+                'pending' => $pendingListings,
+                'counts' => $listingsByMonth,
+                'createUrl' => route('admin.property_management.type'),
+            ])
 
-        @if (collect($metrics)->contains(fn ($metric) => $metric[0]))
-            <section aria-labelledby="admin-overview-title">
-                <h2 id="admin-overview-title">{{ __('Overview') }}</h2>
-                <div class="rafa-admin-stat-grid">
-                    @foreach ($metrics as [$allowed, $label, $value, $icon, $route, $parameters])
-                        @if ($allowed)
-                            <a class="rafa-admin-panel rafa-admin-panel-link" href="{{ route($route, $parameters) }}">
-                                <i class="{{ $icon }}" aria-hidden="true"></i>
-                                <strong>{{ $value }}</strong>
-                                <span>{{ $label }}</span>
-                            </a>
-                        @endif
-                    @endforeach
-                </div>
-            </section>
+            <div class="rafa-home-split">
+                <section class="rafa-block" id="rafa-approvals" aria-labelledby="rafa-approvals-title">
+                    <header class="rafa-block-head">
+                        <h2 id="rafa-approvals-title" tabindex="-1">{{ __('Listings to approve') }}</h2>
+                        <a href="{{ $listingsUrl }}">{{ __('See all listings') }}</a>
+                    </header>
+                    @forelse ($approvalQueue as $listing)
+                        <div class="rafa-listing" data-rafa-approval>
+                            <img src="{{ $listing->image }}" alt="" width="72" height="56" loading="lazy">
+                            <div class="rafa-listing-text">
+                                <a href="{{ route('admin.property_management.edit', $listing->id) }}">{{ $listing->title }}</a>
+                                <span>{{ collect([$listing->city, $listing->age])->filter()->implode(', ') }}</span>
+                            </div>
+                            <span class="rafa-listing-price">{{ $listing->price }}</span>
+                            <form action="{{ route('admin.property_management.approve_status') }}" method="POST" data-rafa-approve>
+                                @csrf
+                                <input type="hidden" name="property" value="{{ $listing->id }}">
+                                <input type="hidden" name="approve_status" value="1">
+                                <button type="submit" class="btn btn-primary btn-sm" aria-label="{{ __('Approve') }} : {{ $listing->title }}">{{ __('Approve') }}</button>
+                            </form>
+                        </div>
+                    @empty
+                        <p class="rafa-block-empty">{{ __('Nothing to approve. New listings from professionals will appear here.') }}</p>
+                    @endforelse
+                </section>
+                @include('partials.rafa-home-inquiries', ['url' => route('admin.property_message.index')])
+            </div>
+            <p class="sr-only" role="status" data-rafa-live data-approved="{{ __('Listing approved') }}"></p>
+        @else
+            <header class="rafa-home-plain">
+                <h1>{{ __('Hello, :name', ['name' => $name]) }}</h1>
+                <a class="btn btn-primary" href="{{ route('admin.edit_profile') }}">{{ __('Edit Profile') }}</a>
+            </header>
         @endif
 
         @if ($canViewPayments || $canViewUsers)
-            <section class="rafa-admin-activity" aria-labelledby="admin-activity-title">
-                <h2 id="admin-activity-title">{{ __('Activity') }} ({{ date('Y') }})</h2>
-                <div class="rafa-admin-chart-grid">
-                    @foreach ([
-                        [$canViewPayments, 'packagePurchaseChart', __('Monthly Package Purchase')],
-                        [$canViewUsers, 'userChart', __('Month wise registered users')],
-                    ] as [$allowed, $chart, $label])
-                        @if ($allowed)
-                            <div class="rafa-admin-panel rafa-admin-chart">
-                                <h3>{{ $label }}</h3>
-                                <div class="chart-container">
-                                    <canvas id="{{ $chart }}" role="img" aria-label="{{ $label }}"></canvas>
-                                </div>
-                                <p class="rafa-chart-empty" hidden>{{ __('No activity yet this year. New activity will appear here.') }}</p>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-            </section>
+            <div class="rafa-home-charts">
+                @if ($canViewPayments)
+                    @include('partials.rafa-home-chart', [
+                        'id' => 'packagePurchaseChart',
+                        'title' => __('Monthly Package Purchase'),
+                        'total' => \App\Support\DashboardOverview::money(array_sum($packagePurchaseIncomesArr)),
+                    ])
+                @endif
+                @if ($canViewUsers)
+                    @include('partials.rafa-home-chart', [
+                        'id' => 'userChart',
+                        'title' => __('Month wise registered users'),
+                        'total' => array_sum($totalUsersArr),
+                    ])
+                @endif
+            </div>
+        @endif
+
+        @if ($entries->isNotEmpty())
+            @include('partials.rafa-home-ledger', ['entries' => $entries])
+        @elseif (!$canViewPayments)
+            <p class="rafa-block-empty">{{ __('Open a section from the menu to start working.') }}</p>
         @endif
     </div>
 @endsection
@@ -97,6 +101,8 @@
             const packagePurchaseIncomesArr = @json($canViewPayments ? $packagePurchaseIncomesArr : []);
             const totalUsersArr = @json($canViewUsers ? $totalUsersArr : []);
         </script>
-        <script src="{{ asset('assets/js/chart-init.js') }}"></script>
+        <script src="{{ asset('assets/js/chart-init.js') }}?v=20261227"></script>
     @endif
+    <script src="{{ asset('assets/js/gsap.min.js') }}"></script>
+    <script src="{{ asset('assets/js/rafa-overview.js') }}?v=20261227"></script>
 @endsection

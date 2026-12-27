@@ -14,9 +14,9 @@ use App\Models\Project\Project;
 use App\Models\Property\Property;
 use App\Rules\MatchEmailRule;
 use App\Rules\MatchOldPasswordRule;
+use App\Support\DashboardOverview;
 use Auth;
 use DB;
-use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Config;
@@ -36,65 +36,15 @@ class AgentController extends Controller
         $information['totalProperties'] = Property::query()->where('agent_id', $agent_id)->count();
         $information['totalProjects'] = Project::query()->where('agent_id', $agent_id)->count();
 
-        $totalProperties = DB::table('properties')
-            ->select(DB::raw('month(created_at) as month'), DB::raw('count(id) as total'))
-            ->groupBy('month')
-            ->where('agent_id', $agent_id)
-            ->whereYear('created_at', '=', date('Y'))
-            ->get();
+        $properties = Property::query()->where('agent_id', $agent_id);
+        $information['activeListings'] = (clone $properties)->where('status', 1)->where('approve_status', 1)->count();
+        $information['pendingListings'] = (clone $properties)->where('approve_status', 0)->count();
+        $information['recentListings'] = DashboardOverview::listings(clone $properties);
+        $information['inquiries'] = DashboardOverview::inquiries('agent_id', $agent_id);
 
-        $totalProjects = DB::table('projects')
-            ->select(DB::raw('month(created_at) as month'), DB::raw('count(id) as total'))
-            ->groupBy('month')
-            ->where('agent_id', $agent_id)
-            ->whereYear('created_at', '=', date('Y'))
-            ->get();
-
-
-        $months = [];
-        $totalPropertyArr = [];
-        $totalProjectsArr = [];
-
-
-        //event icome calculation
-        for ($i = 1; $i <= 12; $i++) {
-            // get all 12 months name
-            $monthNum = $i;
-            $dateObj = DateTime::createFromFormat('!m', $monthNum);
-            $monthName = $dateObj->format('M');
-            array_push($months, $monthName);
-
-            // get all 12 months's property posts
-            $propertyFound = false;
-            foreach ($totalProperties as $totalProperty) {
-                if ($totalProperty->month == $i) {
-                    $propertyFound = true;
-                    array_push($totalPropertyArr, $totalProperty->total);
-                    break;
-                }
-            }
-            if ($propertyFound == false) {
-                array_push($totalPropertyArr, 0);
-            }
-
-            // // get all 12 months's project post
-            $projectFound = false;
-            foreach ($totalProjects as $totalProject) {
-                if ($totalProject->month == $i) {
-                    $projectFound = true;
-                    array_push($totalProjectsArr, $totalProject->total);
-                    break;
-                }
-            }
-            if ($projectFound == false) {
-                array_push($totalProjectsArr, 0);
-            }
-        }
-
-
-        $information['monthArr'] = $months;
-        $information['totalPropertiesArr'] = $totalPropertyArr;
-        $information['totalProjectsArr'] = $totalProjectsArr;
+        $information['monthArr'] = DashboardOverview::monthNames();
+        $information['listingsByMonth'] = DashboardOverview::monthlyCounts(clone $properties);
+        $information['totalProjectsArr'] = DashboardOverview::monthlyCounts(Project::query()->where('agent_id', $agent_id));
         return view('agent.index', $information);
     }
 
@@ -210,13 +160,15 @@ class AgentController extends Controller
         $information['languages'] = Language::get();
 
         $agent_id = Auth::guard('agent')->user()->id;
-        $information['agent'] = Agent::with('agent_info')->where('id', $agent_id)->first();
+        $information['agent'] = Agent::with('agent_infos')->where('id', $agent_id)->first();
         return view('agent.auth.edit-profile', $information);
     }
     //update_profile
-    public function update_profile(Request $request, Agent $vendor)
+    public function update_profile(Request $request)
     {
-        $id = Auth::guard('agent')->user()->id;
+        $agent = $request->user('agent');
+        $id = $agent->id;
+        $photoOnly = $request->input('intent') === 'photo';
         $rules = [
             'username' => [
                 'required',
@@ -225,27 +177,30 @@ class AgentController extends Controller
             ],
             'email' => [
                 'required',
-                'email',
+                Rule::when($request->input('email') !== $agent->email, 'email'),
                 Rule::unique('agents', 'email')->ignore($id)
             ],
-            'phone' => 'required'
+            'phone' => 'nullable|string|max:40'
         ];
 
-        if ($request->hasFile('photo')) {
-            $rules['photo'] = 'mimes:png,jpeg,jpg,svg';
-        }
+        $rules['photo'] = 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048';
 
         $languages = Language::get();
-        foreach ($languages as $language) {
-            $rules[$language->code . '_first_name'] = 'required';
-            $rules[$language->code . '_last_name'] = 'required';
-        }
-
         $messages = [];
 
         foreach ($languages as $language) {
-            $messages[$language->code . '_first_name.required'] = 'The First Name field is required for ' . $language->name . ' language.';
-            $messages[$language->code . '_last_name.required'] = 'The Last Name field is required for ' . $language->names . ' language.';
+            $firstName = $language->code . '_first_name';
+            $lastName = $language->code . '_last_name';
+            $rules[$firstName] = $language->is_default ? 'required|string' : 'required_with:' . $lastName . '|nullable|string';
+            $rules[$lastName] = $language->is_default ? 'required|string' : 'required_with:' . $firstName . '|nullable|string';
+            foreach (['required', 'required_with'] as $rule) {
+                $messages[$firstName . '.' . $rule] = __('Please enter the first name for :language.', ['language' => $language->name]);
+                $messages[$lastName . '.' . $rule] = __('Please enter the last name for :language.', ['language' => $language->name]);
+            }
+        }
+
+        if ($photoOnly) {
+            $rules = ['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048'];
         }
 
         $validator = Validator::make($request->all(), $rules, $messages);
@@ -255,70 +210,70 @@ class AgentController extends Controller
                 'errors' => $validator->getMessageBag()
             ], 400);
         }
-        $in = $request->all();
-        $agent  = Agent::where('id', $id)->first();
-        $file = $request->file('photo');
-        $fileName = $agent->image;
-        if ($file) {
-            $fileName = UploadFile::update(public_path('assets/img/agents/'), $request->photo, $agent->image);
-            $in['image'] = $fileName;
+        $directory = public_path('assets/img/agents/');
+        $photo = $request->file('photo');
+        $newPhoto = null;
+
+        try {
+            if ($photo) {
+                $newPhoto = Str::uuid() . '.' . $photo->extension();
+                $photo->move($directory, $newPhoto);
+            }
+        } catch (\Exception $e) {
+            report($e);
+
+            return Response::json(['errors' => ['photo' => [__('The photo could not be saved. Try again.')]]], 422);
         }
 
-        if ($request->show_email_addresss) {
-            $in['show_email_addresss'] = 1;
-        } else {
-            $in['show_email_addresss'] = 0;
-        }
-        if ($request->show_phone_number) {
-            $in['show_phone_number'] = 1;
-        } else {
-            $in['show_phone_number'] = 0;
-        }
-        if ($request->show_contact_form) {
-            $in['show_contact_form'] = 1;
-        } else {
-            $in['show_contact_form'] = 0;
-        }
         DB::beginTransaction();
         try {
+            if ($photoOnly) {
+                $agent->update(['image' => $newPhoto]);
+            } else {
+                $agent->update([
+                    'username' => $request->username,
+                    'email' => $request->email,
+                    'phone' => $request->input('phone'),
+                    'show_email_addresss' => $request->show_email_addresss ? 1 : 0,
+                    'show_phone_number' => $request->show_phone_number ? 1 : 0,
+                    'show_contact_form' => $request->show_contact_form ? 1 : 0
+                ] + ($newPhoto ? ['image' => $newPhoto] : []));
 
+                $agent_id = $agent->id;
+                foreach ($languages as $language) {
+                    $agentInfo = AgentInfo::where('agent_id', $agent_id)->where('language_id', $language->id)->first();
+                    if (!$request->filled($language->code . '_first_name')) {
+                        continue;
+                    }
 
-            $agent->update([
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'image' => $fileName,
-                'show_email_addresss' => $request->show_email_addresss ? 1 : 0,
-                'show_phone_number' => $request->show_phone_number ? 1 : 0,
-                'show_contact_form' => $request->show_contact_form ? 1 : 0
-            ]);
-
-            $languages = Language::get();
-            $agent_id = $agent->id;
-            foreach ($languages as $language) {
-                $agentInfo = AgentInfo::where('agent_id', $agent_id)->where('language_id', $language->id)->first();
-                if ($agentInfo == NULL) {
-                    $agentInfo = new AgentInfo();
+                    if ($agentInfo == null) {
+                        $agentInfo = new AgentInfo();
+                    }
+                    $agentInfo->language_id = $language->id;
+                    $agentInfo->agent_id = $agent_id;
+                    $agentInfo->first_name = $request[$language->code . '_first_name'];
+                    $agentInfo->last_name = $request[$language->code . '_last_name'];
+                    $agentInfo->country = $request[$language->code . '_country'];
+                    $agentInfo->city = $request[$language->code . '_city'];
+                    $agentInfo->state = $request[$language->code . '_state'];
+                    $agentInfo->zip_code = $request[$language->code . '_zip_code'];
+                    $agentInfo->address = $request[$language->code . '_address'];
+                    $agentInfo->details = $request[$language->code . '_details'];
+                    $agentInfo->save();
                 }
-                $agentInfo->language_id = $language->id;
-                $agentInfo->agent_id = $agent_id;
-                $agentInfo->first_name = $request[$language->code . '_first_name'];
-                $agentInfo->last_name = $request[$language->code . '_last_name'];
-                $agentInfo->country = $request[$language->code . '_country'];
-                $agentInfo->city = $request[$language->code . '_city'];
-                $agentInfo->state = $request[$language->code . '_state'];
-                $agentInfo->zip_code = $request[$language->code . '_zip_code'];
-                $agentInfo->address = $request[$language->code . '_address'];
-                $agentInfo->details = $request[$language->code . '_details'];
-                $agentInfo->save();
             }
             DB::commit();
         } catch (\Exception $e) {
-            Session::flash('warning', 'Something went wrong.');
+            DB::rollBack();
+            if ($newPhoto && is_file($directory . $newPhoto)) {
+                unlink($directory . $newPhoto);
+            }
+            report($e);
 
-            return Response::json(['status' => 'error'], 200);
+            return Response::json(['message' => __('Something went wrong.')], 500);
         }
 
-        Session::flash('success', 'Agent updated successfully!');
+        Session::flash('success', __('Agent updated successfully!'));
 
         return Response::json(['status' => 'success'], 200);
     }

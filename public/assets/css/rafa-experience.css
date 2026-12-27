@@ -79,11 +79,8 @@
 .rafa-listing-tip>i { color:#9b772d; }
 .rafa-listing-tip p { margin:0; color:var(--rafa-muted,var(--rx-muted)); font-size:12px; line-height:1.8; }
 .rafa-listing-tip strong { color:var(--rafa-text,var(--rx-ink)); margin-inline-end:5px; }
-.rafa-dashboard .sidebar .nav>.nav-item { margin-bottom:3px; }
-.rafa-dashboard .sidebar .nav>.nav-item>a { padding-top:12px; padding-bottom:12px; }
 .rafa-dashboard .card { border-radius:12px; }
 .rafa-dashboard .card .card-title { font-size:16px; }
-.rafa-dashboard .dashboard-items .card-stats .card-title { font-size:30px; }
 .rafa-frontend a:focus-visible,.rafa-frontend button:focus-visible,.rafa-shortcut:focus-visible { outline:3px solid #bd9140; outline-offset:4px; }
 .rafa-frontend[dir=rtl] .rafa-discovery h1 { letter-spacing:0; line-height:1.4; }
 .rafa-frontend[dir=rtl] .rafa-discovery-links i,.rafa-frontend[dir=rtl] .rafa-pathway>i { transform:scaleX(-1); }
@@ -1644,4 +1641,106 @@
     .rafa-pro-signup :is(.rafa-button, .rafa-pro-password-toggle) {
         transition: background-color 160ms ease, border-color 160ms ease;
     }
+}
+
+.rafa-frontend .header-area .rafa-account-toggle {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #bac8d2;
+    border-radius: 10px;
+    background: transparent;
+    color: #102d43;
+    font-weight: 700;
+}
+
+.rafa-frontend .header-area .rafa-account-toggle:hover,
+.rafa-frontend .header-area .rafa-account-toggle[aria-expanded="true"] {
+    border-color: #102d43;
+    background: #eef3f5;
+}
+
+.rafa-frontend .header-area button.rafa-publish-link {
+    border: 1px solid transparent;
+    justify-content: center;
+}
+
+.rafa-frontend .header-area .rafa-header-actions :is(button, a, select):focus-visible {
+    outline: 2px solid #15545b;
+    outline-offset: 3px;
+}
+
+.rafa-frontend .header-area .rafa-header-menu {
+    min-width: 12rem;
+    padding: 5px;
+    border: 1px solid #dce5e9;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgb(16 45 67 / 12%);
+}
+
+.rafa-frontend .header-area .rafa-pro-menu {
+    min-width: 17rem;
+}
+
+.rafa-frontend .header-area .rafa-header-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    color: #102d43;
+    text-align: start;
+    white-space: normal;
+}
+
+.rafa-frontend .header-area .rafa-header-menu .dropdown-item:is(:hover, :focus, :active) {
+    background: #eef3f5;
+    color: #102d43;
+}
+
+.rafa-frontend .header-area .mobile-menu .rafa-header-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.rafa-frontend .header-area .mobile-menu .rafa-header-actions > .item {
+    margin: 0;
+}
+
+.rafa-frontend .header-area .mobile-menu .rafa-header-language {
+    margin-block-end: 4px;
+}
+
+.rafa-frontend .header-area .mobile-menu .rafa-header-actions :is(.rafa-account-toggle, .rafa-publish-link) {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+}
+
+.rafa-frontend .header-area .mobile-menu .rafa-header-menu {
+    position: static !important;
+    transform: none !important;
+    width: 100%;
+    min-width: 0;
+    margin-block-start: 6px !important;
+    box-shadow: none;
+}
+
+.rafa-frontend .header-area .rafa-pro-menu .dropdown-header {
+    padding: 8px 12px 4px;
+    color: #435a6b;
+    white-space: normal;
+}
+
+.rafa-frontend .header-area .rafa-pro-menu .dropdown-item {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+}
+
+.rafa-frontend .header-area .rafa-pro-menu .dropdown-item span {
+    color: #435a6b;
+    font-size: .875rem;
+    line-height: 1.35;
 }

@@ -20,9 +20,10 @@
     @includeIf('agent.partials.styles')
 
     {{-- additional style --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/rafa-dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-dashboard.css') }}?v=20261227">
   @yield('style')
-    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261108-2">
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-experience.css') }}?v=20261227">
 </head>
 
 <body class="rafa-dashboard" data-background-color="{{ Session::get('agent_theme_version', 'light') == 'light' ? 'white2' : 'dark' }}">
@@ -59,7 +60,7 @@
     @includeIf('agent.partials.scripts')
 
     {{-- additional script --}}
-    <script src="{{ asset('assets/js/rafa-dashboard.js') }}"></script>
+    <script src="{{ asset('assets/js/rafa-dashboard.js') }}?v=20261227"></script>
     @yield('variables')
     @yield('script')
 </body>

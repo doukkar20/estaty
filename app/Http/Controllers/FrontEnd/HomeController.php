@@ -129,7 +129,7 @@ class HomeController extends Controller
     $queryResult['property_categories'] = $proeprty_categories;
     $queryResult['all_proeprty_categories'] = $all_proeprty_categories;
 
-    $properties = Property::where([['properties.status', 1], ['properties.approve_status', 1]])
+    $publicProperties = Property::where([['properties.status', 1], ['properties.approve_status', 1]])
       ->where('property_contents.language_id', $language->id)
       ->join('property_contents', 'property_contents.property_id', 'properties.id')
       ->join('property_categories', 'property_categories.id', 'properties.category_id')
@@ -149,10 +149,62 @@ class HomeController extends Controller
           ->where(function ($query) {
             $query->where('vendors.status', '=', 1)->orWhere('properties.vendor_id', '=', 0);
           });
-      })
+      });
+
+    $properties = (clone $publicProperties)
       ->select('properties.*', 'property_contents.language_id', 'property_contents.slug', 'property_contents.title', 'property_contents.address', 'property_contents.language_id')->latest()->take(8)->get();
 
     $queryResult['properties'] = $properties;
+
+    if ($themeVersion == 3) {
+      $cityPhotos = [
+        'ma-hcp-6141010' => 'casablanca',
+        'ma-hcp-4421010' => 'rabat',
+        'ma-hcp-7351010' => 'marrakech',
+        'ma-hcp-1511010' => 'tanger',
+        'ma-hcp-90010101' => 'agadir',
+        'ma-hcp-30610101' => 'meknes',
+        'ma-hcp-3231010' => 'fes',
+        'ma-hcp-24110123' => 'oujda',
+      ];
+
+      $cityListings = (clone $publicProperties)
+        ->whereNotNull('properties.city_id')
+        ->select('properties.city_id')
+        ->selectRaw("MAX(CASE WHEN TRIM(properties.featured_image) <> '' THEN properties.id END) AS cover_id")
+        ->selectRaw('COUNT(DISTINCT properties.id) AS total')
+        ->groupBy('properties.city_id');
+
+      $cities = City::query()
+        ->leftJoinSub($cityListings, 'available_cities', 'available_cities.city_id', '=', 'property_cities.id')
+        ->join('property_city_contents as city_names', 'city_names.city_id', '=', 'property_cities.id')
+        ->leftJoin('properties as city_cover', 'city_cover.id', '=', 'available_cities.cover_id')
+        ->where('property_cities.status', 1)
+        ->where('city_names.language_id', $language->id)
+        ->where(function ($query) use ($cityPhotos) {
+          $query->whereNotNull('available_cities.city_id')
+            ->orWhereIn('city_names.slug', array_keys($cityPhotos));
+        })
+        ->whereRaw("TRIM(city_names.name) <> ''")
+        ->select('city_names.name', 'city_names.slug', 'city_cover.featured_image', 'available_cities.total')
+        ->distinct()
+        ->orderBy('city_names.name')
+        ->get();
+
+      $cityOrder = array_flip(array_keys($cityPhotos));
+      $queryResult['cityListings'] = $cities
+        ->sortBy(fn ($city) => $cityOrder[$city->slug] ?? count($cityOrder))
+        ->unique('name')
+        ->map(function ($city) use ($cityPhotos) {
+          $photo = $cityPhotos[$city->slug] ?? null;
+          $city->image_path = $photo
+            ? 'assets/img/rafa-city-' . $photo . '.webp'
+            : (filled($city->featured_image) ? 'assets/img/property/featureds/' . $city->featured_image : null);
+          $city->landmark_photo = $photo !== null;
+          return $city;
+        });
+    }
+
     $timezone = Basic::pluck('timezone')->first();
 
 

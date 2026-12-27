@@ -19,8 +19,8 @@ use App\Models\Vendor;
 use App\Rules\ImageMimeTypeRule;
 use App\Rules\MatchEmailRule;
 use App\Rules\MatchOldPasswordRule;
+use App\Support\DashboardOverview;
 use Carbon\Carbon;
-use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -125,6 +125,9 @@ class AdminController extends Controller
       $properties = \App\Models\Property\Property::query();
       $information['activeListings'] = (clone $properties)->where('status', 1)->where('approve_status', 1)->count();
       $information['pendingListings'] = (clone $properties)->where('approve_status', 0)->count();
+      $information['listingsByMonth'] = DashboardOverview::monthlyCounts(clone $properties);
+      $information['approvalQueue'] = DashboardOverview::listings((clone $properties)->where('approve_status', 0));
+      $information['inquiries'] = DashboardOverview::inquiries('vendor_id', 0);
     }
 
     $information['totalBlog'] = Blog::query()->count();
@@ -148,19 +151,12 @@ class AdminController extends Controller
       ->get();
 
 
-    $months = [];
     $packagePurchaseIncomes = [];
     $totalUsersArr = [];
 
 
     //event icome calculation
     for ($i = 1; $i <= 12; $i++) {
-      // get all 12 months name
-      $monthNum = $i;
-      $dateObj = DateTime::createFromFormat('!m', $monthNum);
-      $monthName = $dateObj->format('M');
-      array_push($months, $monthName);
-
       // get all 12 months's income
       $purchaseFound = false;
       foreach ($totalPurchases as $totalPurchase) {
@@ -187,7 +183,7 @@ class AdminController extends Controller
         array_push($totalUsersArr, 0);
       }
     }
-    $information['monthArr'] = $months;
+    $information['monthArr'] = DashboardOverview::monthNames();
     $information['packagePurchaseIncomesArr'] = $packagePurchaseIncomes;
     $information['totalUsersArr'] = $totalUsersArr;
 

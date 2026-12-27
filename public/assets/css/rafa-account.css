@@ -1,0 +1,154 @@
+/* Customer account. Shares the public site's ink, teal, gold and paper tokens (--rx-*, --color-primary). */
+.rafa-account { background: #fff; color: var(--rx-ink); font-size: 16px; }
+.rafa-account p { margin: 0; color: var(--rx-muted); line-height: 1.6; }
+.rafa-account :is(h1, h2, h3) { margin: 0; color: var(--rx-ink); }
+.rafa-account h2 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.2; outline: 0; }
+.rafa-frontend:not([dir="rtl"]) .rafa-account :is(h1, h2) { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: -.02em; }
+.rafa-account [hidden] { display: none !important; }
+.rafa-account :is(a, button, input, select, textarea):focus-visible { outline: 3px solid #bd9140; outline-offset: 3px; }
+
+/* Header and navigation */
+.account-header { padding-top: 87px; background: var(--rx-paper); border-bottom: 1px solid var(--rx-line); }
+.account-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 32px; padding-block: clamp(30px, 4.5vw, 54px) clamp(22px, 3vw, 34px); }
+.rafa-account .account-title h1 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.1; overflow-wrap: anywhere; }
+.rafa-account .account-title p { margin-top: 10px; font-size: 17px; }
+.account-nav { display: flex; gap: 30px; overflow-x: auto; scrollbar-width: none; }
+.account-nav::-webkit-scrollbar { display: none; }
+.account-nav a { flex: 0 0 auto; display: flex; align-items: center; min-height: 48px; border-bottom: 3px solid transparent; color: var(--rx-muted); font-weight: 600; font-size: 15px; white-space: nowrap; transition: color .15s, border-color .15s; }
+.account-nav a:hover { color: var(--rx-ink); border-color: #b5c8ca; }
+.account-nav a[aria-current] { color: var(--rx-ink); border-color: var(--rx-gold); }
+.rafa-account .account-nav a:focus-visible { outline-offset: -4px; }
+.account-logout { margin-inline-start: auto; }
+
+/* Page blocks */
+.account-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 5vw, 60px); padding-block: clamp(30px, 4vw, 48px) clamp(48px, 7vw, 90px); }
+.account-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 20px; }
+.account-link { color: var(--color-primary); font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.account-link:hover { color: var(--rx-ink); }
+.account-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 24px; }
+.account-panel { min-width: 0; padding: clamp(20px, 2.6vw, 32px); border: 1px solid var(--rx-line); border-radius: 14px; background: #fff; }
+.account-empty { display: grid; justify-items: start; gap: 8px; padding: clamp(24px, 4vw, 44px); border-radius: 14px; background: var(--rx-paper); }
+.account-empty strong { color: var(--rx-ink); font-size: 19px; }
+.account-empty .rafa-button { margin-top: 14px; }
+
+/* Saved homes: photo view */
+.saved-homes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 28px 24px; }
+.saved-homes:not(:has(.saved-home)) { display: none; }
+.saved-home { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; background: #fff; }
+.saved-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--rx-paper); }
+.saved-photo img { width: 100%; height: 100%; object-fit: cover; }
+.saved-purpose { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; padding: 5px 11px; border-radius: 6px; background: #fff; color: var(--rx-ink); font-size: 13px; font-weight: 600; }
+.saved-name { padding-top: 14px; min-width: 0; }
+.saved-name h3 { font-size: 17px; font-weight: 650; line-height: 1.35; }
+.saved-name h3 a { color: inherit; }
+.saved-name h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.saved-name h3 a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.saved-name p { min-height: 1.6em; font-size: 15px; }
+.saved-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 6px 0 0; }
+.saved-facts div { display: flex; gap: 5px; font-size: 14px; color: var(--rx-muted); }
+.saved-facts :is(dt, dd) { margin: 0; font-weight: 400; }
+.saved-facts dd { order: -1; font-variant-numeric: tabular-nums; }
+.saved-facts dt { text-transform: lowercase; }
+.saved-facts div:nth-child(2) dt { display: none; }
+.saved-facts .is-price { flex-basis: 100%; }
+.saved-facts .is-price dt { display: none; }
+.saved-facts .is-price dd { color: var(--rx-ink); font-size: 20px; font-weight: 700; }
+.saved-homes:not(.is-compare) :is(.is-compared, .is-empty) { display: none; }
+.saved-heart { position: absolute; z-index: 1; inset-block-start: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--rx-ink); font-size: 17px; transition: color .15s, background-color .15s; }
+.saved-heart.is-saved { color: #b8382a; }
+.saved-heart:hover { background: var(--rx-ink); color: #fff; }
+.is-offline .saved-photo img { filter: grayscale(1); opacity: .55; }
+
+/* Saved homes: comparison view (same cards, other layout) */
+.saved-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 26px; }
+.saved-view { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--rx-paper); }
+.saved-view button { min-height: 42px; padding: 8px 22px; border: 0; border-radius: 7px; background: transparent; color: var(--rx-muted); font-weight: 600; transition: color .15s; }
+.saved-view button:hover { color: var(--rx-ink); }
+.saved-view button[aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+.saved-sort { display: flex; align-items: center; gap: 10px; color: var(--rx-muted); font-size: 15px; }
+.saved-sort select { min-height: 44px; padding: 8px 12px; border: 1px solid #b9cacd; border-radius: 8px; background: #fff; color: var(--rx-ink); }
+.saved-homes.is-compare { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rx-line); }
+.is-compare .saved-home { grid-template-columns: 112px minmax(150px, 1.3fr) minmax(0, 3fr) 44px; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--rx-line); }
+.is-compare .saved-photo { border-radius: 8px; }
+.is-compare .saved-purpose { display: none; }
+.is-compare .saved-name { padding: 0; }
+.is-compare .saved-facts { display: grid; grid-template-columns: 1.3fr repeat(2, 1fr) repeat(2, .8fr); gap: 12px; margin: 0; }
+.is-compare .saved-facts div { display: grid; gap: 2px; font-size: 16px; }
+.is-compare .saved-facts div dt { display: block; order: -1; text-transform: none; font-size: 13px; }
+.is-compare .saved-facts dd { order: 0; color: var(--rx-ink); }
+.is-compare .saved-facts .is-price dd { font-size: 18px; }
+.is-compare .saved-heart { position: relative; inset: auto; background: var(--rx-paper); }
+.is-compare .saved-heart:hover { background: var(--rx-ink); }
+
+.account-undo { position: fixed; z-index: 1000; inset-block-end: calc(24px + var(--rafa-cookie-height, 0px)); inset-inline: 0; width: max-content; max-width: calc(100% - 32px); margin-inline: auto; display: flex; align-items: center; gap: 18px; padding: 8px 10px 8px 20px; border-radius: 10px; background: var(--rx-ink); color: #fff; }
+.account-undo button { min-height: 42px; padding: 8px 16px; border: 0; border-radius: 7px; background: #fff; color: var(--rx-ink); font-weight: 650; }
+
+/* Profile */
+.account-profile { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 28px; }
+.profile-house { width: 100%; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.house-plan { stroke: var(--rx-line); }
+.house-line { stroke: var(--color-primary); stroke-dasharray: 1; }
+.is-complete .house-line:last-child { fill: #d9b66f; }
+.account-profile p { margin-top: 6px; }
+.profile-missing { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.profile-missing a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 14px; border-radius: 8px; background: var(--rx-paper); color: var(--rx-ink); font-weight: 600; font-size: 14px; }
+.profile-missing a:hover { background: var(--color-primary); color: #fff; }
+.profile-missing i { font-size: 11px; }
+.account-profile .account-link { display: inline-block; margin-top: 14px; }
+
+/* Help requests */
+.ticket-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 16px; padding: 15px 0; border-top: 1px solid var(--rx-line); color: var(--rx-ink); }
+.ticket-row:first-child, .account-heading + .ticket-row { border-top: 0; padding-top: 0; }
+.ticket-row:last-child { padding-bottom: 0; }
+.ticket-subject { font-weight: 600; overflow-wrap: anywhere; }
+.ticket-row:hover .ticket-subject { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.ticket-date { grid-row: 2; color: var(--rx-muted); font-size: 14px; }
+.ticket-state { grid-row: 1 / 3; grid-column: 2; align-self: center; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.ticket-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #7d8f99; }
+.ticket-state.is-pending::before { background: #c98a12; }
+.ticket-state.is-open::before { background: #17845f; }
+.ticket-thread { display: grid; gap: 18px; }
+.ticket-message { justify-self: start; width: fit-content; max-width: min(100%, 68ch); padding: 14px 18px; border-radius: 4px 14px 14px 14px; background: var(--rx-paper); overflow-wrap: anywhere; }
+.ticket-message.is-mine { justify-self: end; border-radius: 14px 4px 14px 14px; background: #dcebe9; }
+.rafa-account .ticket-author { margin-bottom: 4px; font-size: 13px; }
+.ticket-text { color: var(--rx-ink); white-space: pre-line; }
+.ticket-text p { color: inherit; }
+
+/* Forms */
+.account-form { display: grid; gap: 28px; }
+.account-form.is-narrow { max-width: 620px; gap: 20px; }
+.account-form > .rafa-button { justify-self: start; }
+.account-form fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.account-form legend { float: none; width: auto; margin: 0 0 16px; padding: 0; color: var(--rx-ink); font-size: 19px; font-weight: 650; }
+.account-form .is-wide { grid-column: 1 / -1; }
+.account-form label { display: block; margin-bottom: 7px; font-weight: 600; font-size: 15px; }
+.account-form :is(input, textarea) { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid #b0c2c6; border-radius: 8px; background: #fff; color: var(--rx-ink); font-size: 16px; }
+.account-form :is(input, textarea):focus { border-color: var(--color-primary); outline: 3px solid #16565c33; outline-offset: 0; }
+.account-form [aria-invalid] { border-color: #b8382a; }
+.account-form input[type="file"] { padding: 9px; font-size: 14px; }
+.rafa-account .account-hint { margin-top: 6px; font-size: 14px; }
+.rafa-account .account-error { margin-top: 6px; color: #a02c20; font-size: 14px; }
+.rafa-account .account-success { padding: 13px 18px; border-radius: 8px; background: #dcefe6; color: #0d5c41; }
+.account-photo { display: flex; align-items: center; gap: 24px; }
+.account-photo img { flex: 0 0 88px; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+.account-photo > div { min-width: 0; max-width: 420px; }
+
+/* The site menu sits over the page; it is shorter below 1200px. */
+@media (max-width: 1199px) { .account-header { padding-top: 61px; } }
+@media (max-width: 991px) {
+  .is-compare .saved-home { grid-template-columns: 88px minmax(0, 1fr) 44px; gap: 10px 16px; }
+  .is-compare .saved-facts { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 575px) {
+  .account-nav { gap: 24px; margin-inline: -12px; padding-inline: 12px; }
+  .account-logout { margin-inline-start: 0; }
+  .is-compare .saved-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .is-compare .saved-facts .is-empty { display: none; }
+  .is-compare .saved-facts .is-price dd, .is-compare .saved-facts dd { font-size: 15px; }
+  .saved-view { display: flex; width: 100%; }
+  .saved-view button { flex: 1; }
+  .account-profile { grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 18px; }
+  .account-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .account-photo { align-items: flex-start; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .rafa-account * { transition: none !important; } }
