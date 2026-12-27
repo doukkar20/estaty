@@ -20,8 +20,7 @@ See [Morocco launch instructions](docs/MOROCCO-LAUNCH.md) for importing all
 ## Original project
 
 # What are you looking for here. Please go back :)
-### This project is owned by kreativdev
-
+### This project is owned by MOHAMED DOUKKAR
 - [ ] [GO Back]
 
  
