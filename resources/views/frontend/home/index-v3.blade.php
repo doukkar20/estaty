@@ -18,9 +18,13 @@
     @endif
 @endsection
 
-@section('content')
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-front.css') }}?v=20261228">
+@endsection
 
-    @include('frontend.partials.discovery', ['propertyFirst' => true])
+@section('content')
+    <div class="rafa-front">
+    @include('frontend.partials.home.hero')
 
     @if ($secInfo->property_section_status == 1)
         <section class="rafa-home-listings container" aria-labelledby="home-listings-title">
@@ -28,45 +32,17 @@
                 <h2 id="home-listings-title">{{ $propertySecInfo->title ?? __('Browse properties') }}</h2>
                 <a class="rafa-button" href="{{ route('frontend.properties') }}">{{ __('Browse properties') }}</a>
             </div>
-            <div class="row g-4">
-                @forelse ($properties->take(6) as $property)
-                    <x-property :property="$property" :animate="false" class="col-md-6 col-xl-4" />
-                @empty
-                    <div class="col-12">
-                        <p>{{ __('No Properties Found') }}</p>
-                    </div>
-                @endforelse
-            </div>
+            @if ($properties->isEmpty())
+                <p>{{ __('No Properties Found') }}</p>
+            @else
+                <div class="rafa-front-listings">
+                    @foreach ($properties->take(5) as $property)
+                        @include('frontend.partials.home.listing')
+                    @endforeach
+                </div>
+            @endif
         </section>
     @endif
-
-    @php
-        $cityListings = $properties
-            ->filter(fn ($property) => filled($property->featured_image))
-            ->unique('city_id')
-            ->map(fn ($property) => [
-                'name' => $property->city?->getContent($property->language_id)?->name,
-                'image' => $property->featured_image,
-            ])
-            ->filter(fn ($city) => filled($city['name']))
-            ->take(4);
-    @endphp
-    @if ($cityListings->isNotEmpty())
-        <section class="rafa-city-discovery container" aria-labelledby="city-discovery-title">
-            <h2 id="city-discovery-title">{{ __('Browse by city') }}</h2>
-            <div class="rafa-city-grid">
-                @foreach ($cityListings as $city)
-                    <a class="rafa-city-link" href="{{ route('frontend.properties', ['city' => $city['name']]) }}">
-                        <img src="{{ asset('assets/img/property/featureds/' . $city['image']) }}"
-                            alt="" loading="lazy" decoding="async">
-                        <span>{{ $city['name'] }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                    </a>
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    @include('frontend.partials.discovery-pathways')
 
     @if ($secInfo->category_section_status == 1)
         @php
@@ -91,16 +67,19 @@
                 });
         @endphp
         @if ($homeCategories->isNotEmpty())
-            <section class="rafa-home-categories container" aria-labelledby="home-categories-title">
-                <div class="rafa-home-categories-panel">
+            <section class="rafa-front-types container" aria-labelledby="home-categories-title">
+                <div>
                     <h2 id="home-categories-title">{{ $catgorySecInfo?->subtitle ?? __('Categories') }}</h2>
-                    <ul class="rafa-category-links" role="list">
+                    <ul role="list">
                         @foreach ($homeCategories as $content)
-                            <li>
-                                <a class="rafa-category-link" href="{{ route('frontend.properties', ['category' => $content->slug]) }}">{{ $content->name }}</a>
-                            </li>
+                            <li><a href="{{ route('frontend.properties', ['category' => $content->slug]) }}">{{ $content->name }}</a></li>
                         @endforeach
                     </ul>
+                </div>
+                <div class="rafa-front-publish">
+                    <h2>{{ __('Publish a property') }}</h2>
+                    <p>{{ __('Create your professional account, then add your listing.') }}</p>
+                    <a class="rafa-button" href="{{ Auth::guard('vendor')->check() ? route('vendor.property_management.create_property') : route('vendor.signup') }}">{{ Auth::guard('vendor')->check() ? __('Publish a property') : __('Create a professional account') }}</a>
                 </div>
             </section>
         @endif
@@ -145,4 +124,10 @@
             </div>
         </section>
     @endif
+    </div>
+@endsection
+
+@section('script')
+    <script src="{{ asset('assets/js/gsap.min.js') }}"></script>
+    <script src="{{ asset('assets/js/rafa-front.js') }}?v=20261228"></script>
 @endsection

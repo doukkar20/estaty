@@ -20,11 +20,11 @@ Route::prefix('agent')->middleware('change.lang')->group(function () {
 });
 
 Route::prefix('agent')->middleware('auth:agent')->group(function () {
-  Route::get('/dashboard', 'Agent\AgentController@dashboard')->name('agent.dashboard');
+  Route::get('/dashboard', 'Agent\AgentController@dashboard')->name('agent.dashboard')->middleware('change.lang');
   Route::get('/change-password', 'Agent\AgentController@change_password')->name('agent.change_password');
   Route::post('/update-password', 'Agent\AgentController@updated_password')->name('agent.update_password');
-  Route::get('/edit-profile', 'Agent\AgentController@edit_profile')->name('agent.edit.profile');
-  Route::post('/profile/update', 'Agent\AgentController@update_profile')->name('agent.update_profile');
+  Route::get('/edit-profile', 'Agent\AgentController@edit_profile')->name('agent.edit.profile')->middleware('change.lang');
+  Route::post('/profile/update', 'Agent\AgentController@update_profile')->name('agent.update_profile')->middleware('change.lang');
   Route::get('/logout', 'Agent\AgentController@logout')->name('agent.logout');
 
   // change agent-panel theme (dark/light) route

@@ -19,9 +19,9 @@ use App\Models\VendorInfo;
 use App\Models\Visitor;
 use App\Rules\MatchEmailRule;
 use App\Rules\MatchOldPasswordRule;
+use App\Support\DashboardOverview;
 use Carbon\Carbon;
 use Config;
-use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Auth;
@@ -295,59 +295,11 @@ class VendorController extends Controller
         $information['admin_setting'] = DB::table('basic_settings')->where('uniqid', 12345)->select('vendor_admin_approval', 'admin_approval_notice')->first();
 
 
-        $totalProperties = DB::table('properties')
-            ->select(DB::raw('month(created_at) as month'), DB::raw('count(id) as total'))
-            ->groupBy('month')
-            ->where('vendor_id', $vendor_id)
-            ->whereYear('created_at', '=', date('Y'))
-            ->get();
-        $totalProjects = DB::table('projects')
-            ->select(DB::raw('month(created_at) as month'), DB::raw('count(id) as total'))
-            ->groupBy('month')
-            ->where('vendor_id', $vendor_id)
-            ->whereYear('created_at', '=', date('Y'))
-            ->get();
-
-
-        $months = [];
-        $totalPropertyArr = [];
-        $totalProjectsArr = [];
-
-
-        //event icome calculation
-        for ($i = 1; $i <= 12; $i++) {
-            // get all 12 months name
-            $monthNum = $i;
-            $dateObj = DateTime::createFromFormat('!m', $monthNum);
-            $monthName = $dateObj->format('M');
-            array_push($months, $monthName);
-
-            // get all 12 months's property posts
-            $propertyFound = false;
-            foreach ($totalProperties as $totalProperty) {
-                if ($totalProperty->month == $i) {
-                    $propertyFound = true;
-                    array_push($totalPropertyArr, $totalProperty->total);
-                    break;
-                }
-            }
-            if ($propertyFound == false) {
-                array_push($totalPropertyArr, 0);
-            }
-
-            // // get all 12 months's project post
-            $projectFound = false;
-            foreach ($totalProjects as $totalProject) {
-                if ($totalProject->month == $i) {
-                    $projectFound = true;
-                    array_push($totalProjectsArr, $totalProject->total);
-                    break;
-                }
-            }
-            if ($projectFound == false) {
-                array_push($totalProjectsArr, 0);
-            }
-        }
+        $properties = Property::query()->where('vendor_id', $vendor_id);
+        $information['activeListings'] = (clone $properties)->where('status', 1)->where('approve_status', 1)->count();
+        $information['pendingListings'] = (clone $properties)->where('approve_status', 0)->count();
+        $information['recentListings'] = DashboardOverview::listings(clone $properties);
+        $information['inquiries'] = DashboardOverview::inquiries('vendor_id', $vendor_id);
 
         $payment_logs = Membership::where('vendor_id', $vendor_id)->get()->count();
 
@@ -388,9 +340,9 @@ class VendorController extends Controller
         $information['package_count'] = $nextPackageCount;
         //package start end
 
-        $information['monthArr'] = $months;
-        $information['totalPropertiesArr'] = $totalPropertyArr;
-        $information['totalProjectsArr'] = $totalProjectsArr;
+        $information['monthArr'] = DashboardOverview::monthNames();
+        $information['listingsByMonth'] = DashboardOverview::monthlyCounts(clone $properties);
+        $information['totalProjectsArr'] = DashboardOverview::monthlyCounts(Project::query()->where('vendor_id', $vendor_id));
         $information['payment_logs'] = $payment_logs;
 
         return view('vendors.index', $information);

@@ -156,7 +156,7 @@
                                                                 </option>
                                                                 <option value="1"
                                                                     {{ $property->approve_status == 1 ? 'selected' : '' }}>
-                                                                    {{ __('Approve') }}
+                                                                    {{ __('Approved') }}
                                                                 </option>
                                                                 <option value="0"
                                                                     {{ $property->approve_status == 0 ? 'selected' : '' }}>

@@ -60,10 +60,10 @@
                         <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
-                <div class="more-option mobile-item">
+                <div class="more-option mobile-item rafa-header-actions">
                     @include('frontend.partials.workspace-link')
 
-                    <div class="item">
+                    <div class="item rafa-header-language">
                         <div class="language">
                             <form action="{{ route('change_language') }}" method="GET">
                                 <select class="nice-select" name="lang_code" aria-label="{{ __('Language') }}" onchange="this.form.submit()">
@@ -79,7 +79,7 @@
                     </div>
                     <div class="item">
                         <div class="dropdown">
-                            <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                            <button class="btn btn-sm rafa-account-toggle dropdown-toggle" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
                                 @if (!Auth::guard('web')->check())
                                     {{ __('My account') }}
@@ -87,14 +87,12 @@
                                     {{ Auth::guard('web')->user()->username }}
                                 @endif
                             </button>
-                            <ul class="dropdown-menu radius-0">
+                            <ul class="dropdown-menu dropdown-menu-end rafa-header-menu">
                                 @if (!Auth::guard('web')->check())
                                     <li><a class="dropdown-item"
-                                            href="{{ route('user.login') }}">{{ __('Login') }}</a></li>
+                                            href="{{ route('user.login') }}">{{ __('Sign in') }}</a></li>
                                     <li><a class="dropdown-item"
-                                            href="{{ route('user.signup') }}">{{ __('Signup') }}</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="{{ route('vendor.login') }}">{{ __('Professional login') }}</a></li>
+                                            href="{{ route('user.signup') }}">{{ __('Create an account') }}</a></li>
                                 @else
                                     <li><a class="dropdown-item"
                                             href="{{ route('user.dashboard') }}">{{ __('Dashboard') }}</a></li>
@@ -105,7 +103,33 @@
                         </div>
                     </div>
                     <div class="item">
-                        <a class="rafa-publish-link" href="{{ Auth::guard('vendor')->check() ? route('vendor.property_management.create_property') : route('vendor.signup') }}"><i class="fas fa-plus" aria-hidden="true"></i> {{ __('Publish a property') }}</a>
+                        @if (Auth::guard('vendor')->check())
+                            <a class="rafa-publish-link" href="{{ route('vendor.property_management.type') }}">
+                                <i class="fas fa-plus" aria-hidden="true"></i> {{ __('Publish a property') }}
+                            </a>
+                        @else
+                            <div class="dropdown">
+                                <button class="rafa-publish-link dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> {{ __('Publish a property') }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end rafa-header-menu rafa-pro-menu">
+                                    <li class="dropdown-header">{{ __('Professional area') }}</li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('vendor.login') }}">
+                                            <strong>{{ __('Sign in') }}</strong>
+                                            <span>{{ __('I already have a professional account.') }}</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('vendor.signup') }}">
+                                            <strong>{{ __('Create a pro account') }}</strong>
+                                            <span>{{ __('This is my first listing.') }}</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </nav>

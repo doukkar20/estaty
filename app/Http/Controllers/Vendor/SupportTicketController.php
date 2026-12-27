@@ -97,10 +97,7 @@ class SupportTicketController extends Controller
         if ($s_status->support_ticket_status != 'active') {
             return redirect()->route('vendor.dashboard');
         }
-        $ticket = SupportTicket::findOrFail($id);
-        if ($ticket->user_type == 'vendor' && $ticket->user_id != Auth::guard('vendor')->user()->id) {
-            return redirect()->route('vendor.dashboard');
-        }
+        $ticket = $this->ownTicket($id);
         return view('vendors.support_ticket.messages', compact('ticket'));
     }
     public function zip_file_upload(Request $request)
@@ -143,6 +140,7 @@ class SupportTicketController extends Controller
         if ($s_status->support_ticket_status != 'active') {
             return redirect()->route('vendor.dashboard');
         }
+        $this->ownTicket($id);
         $file = $request->file('file');
         $allowedExts = array('zip');
         $rules = [
@@ -195,11 +193,17 @@ class SupportTicketController extends Controller
         return back();
     }
 
+    /** Professionals may only open, answer and delete their own tickets. */
+    private function ownTicket($id): SupportTicket
+    {
+        return SupportTicket::where([['user_id', Auth::guard('vendor')->id()], ['user_type', 'vendor']])->findOrFail($id);
+    }
+
     //delete
     public function delete($id)
     {
         //delete all support ticket
-        $support_ticket = SupportTicket::find($id);
+        $support_ticket = $this->ownTicket($id);
         if ($support_ticket) {
             //delete conversation 
             $messages = $support_ticket->messages()->get();

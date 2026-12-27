@@ -3,166 +3,108 @@
 @endphp
 @extends("frontend.layouts.layout-v$version")
 @section('pageHeading')
-    {{ __('Edit Profile') }}
+    {{ !empty($pageHeading) ? $pageHeading->edit_profile_page_title : __('Edit Profile') }}
 @endsection
 
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/rafa-account.css') }}?v=20261228">
+@endsection
 
 @section('content')
-    @includeIf('frontend.partials.breadcrumb', [
-        'breadcrumb' => $bgImg->breadcrumb,
-        'title' => !empty($pageHeading) ? $pageHeading->edit_profile_page_title : __('Edit Profile'),
-        'subtitle' => __('Edit Profile'),
-    ])
-
-
-    <!--====== Start Dashboard Section ======-->
-    <div class="user-dashboard pt-100 pb-60">
-        <div class="container">
-            <div class="row gx-xl-5">
-                @includeIf('frontend.user.side-navbar')
-                <div class="col-lg-9">
-                    <div class="user-profile-details mb-40">
-                        <div class="account-info radius-md">
-                            <div class="title">
-                                <h4>{{ __('Edit Profile') }}</h4>
-                            </div>
-                            <div class="edit-info-area">
-                                @if (Session::has('success'))
-                                    <div class="alert alert-success">{{ Session::get('success') }}</div>
-                                @endif
-                                <form action="{{ route('user.update_profile') }}" method="POST"
-                                    enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="upload-img">
-                                        <div class="file-upload-area">
-                                            <div class="file-edit">
-                                                <input type='file' id="imageUpload" name="image" />
-                                                <label for="imageUpload"></label>
-                                            </div>
-                                            <div class="file-preview">
-                                                @if (Auth::guard('web')->user()->image != null)
-                                                    <div id="imagePreview" class="lazyload bg-img"
-                                                        src="{{ asset('assets/img/users/' . Auth::guard('web')->user()->image) }}">
-                                                    @else
-                                                        <div id="imagePreview" class="lazyload bg-img"
-                                                            src="{{ asset('assets/img/blank-user.jpg') }}">
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div id="errorMsg"></div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Name') . ' *' }}</label>
-                                    <input type="text" class="form-control"
-                                        value="{{ Auth::guard('web')->user()->name }}" placeholder="{{ __('Name') }}"
-                                        name="name">
-                                    @error('name')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Username') . ' *' }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Username') }}"
-                                        name="username" value="{{ Auth::guard('web')->user()->username }}">
-                                    @error('username')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Email') . ' *' }}</label>
-                                    <input type="email" class="form-control" placeholder="{{ __('Email') }}"
-                                        name="email" value="{{ Auth::guard('web')->user()->email }}">
-                                    @error('email')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Phone') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Phone') }}"
-                                        name="phone" value="{{ Auth::guard('web')->user()->phone }}">
-                                    @error('phone')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Country') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Country') }}"
-                                        name="country" value="{{ Auth::guard('web')->user()->country }}">
-                                    @error('country')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('City') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('City') }}"
-                                        name="city" value="{{ Auth::guard('web')->user()->city }}">
-                                    @error('city')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('State') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('State') }}"
-                                        name="state" value="{{ Auth::guard('web')->user()->state }}">
-                                    @error('state')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-lg-6">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Zip Code') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Zip Code') }}"
-                                        name="zip_code" value="{{ Auth::guard('web')->user()->zip_code }}">
-                                    @error('zip_code')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-lg-12">
-                                <div class="form-group mb-30">
-                                    <label for="" class="mb-1">{{ __('Address') }}</label>
-                                    <textarea name="address" id="" class="form-control" rows="3" placeholder="{{ __('Address') }}">{{ Auth::guard('web')->user()->address }}</textarea>
-                                    @error('address')
-                                        <p class="text-danger mt-1">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-lg-12 mb-15">
-                                <div class="form-button">
-                                    <button type="submit"
-                                        class="btn btn-lg btn-primary">{{ __('Update Profile') }}</button>
-                                </div>
-                            </div>
-                        </div>
-                        </form>
+    <div class="rafa-account">
+        @include('frontend.user.partials.header', ['title' => __('My profile')])
+        <div class="container account-body">
+            <form class="account-panel account-form" action="{{ route('user.update_profile') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @if (Session::has('success'))
+                    <p class="account-success" role="status">{{ Session::get('success') }}</p>
+                @endif
+                <div class="account-photo">
+                    <img src="{{ $authUser->image ? asset('assets/img/users/' . $authUser->image) : asset('assets/img/blank-user.jpg') }}" alt="" width="88" height="88" data-photo-preview>
+                    <div>
+                        <label for="image">{{ __('Profile photo') }}</label>
+                        <input type="file" id="image" name="image" accept="image/jpeg,image/png" aria-describedby="image-hint" data-photo>
+                        <p class="account-hint" id="image-hint">{{ __('JPG or PNG, 4 MB maximum.') }}</p>
+                        @error('image')
+                            <p class="account-error">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
-            </div>
+                <fieldset>
+                    <legend>{{ __('Your details') }}</legend>
+                    <div class="account-field">
+                        <label for="name">{{ __('Name') }}</label>
+                        <input type="text" id="name" name="name" value="{{ old('name', $authUser->name) }}" autocomplete="name" required @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                        @error('name')
+                            <p class="account-error" id="name-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="username">{{ __('Username') }}</label>
+                        <input type="text" id="username" name="username" value="{{ old('username', $authUser->username) }}" autocomplete="username" required @error('username') aria-invalid="true" aria-describedby="username-error" @enderror>
+                        @error('username')
+                            <p class="account-error" id="username-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="email">{{ __('Email') }}</label>
+                        <input type="email" id="email" name="email" value="{{ old('email', $authUser->email) }}" autocomplete="email" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                        @error('email')
+                            <p class="account-error" id="email-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="phone">{{ __('Phone') }}</label>
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $authUser->phone) }}" autocomplete="tel" placeholder="+212 6 12 34 56 78" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                        @error('phone')
+                            <p class="account-error" id="phone-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>{{ __('Your address') }}</legend>
+                    <div class="account-field is-wide">
+                        <label for="address">{{ __('Address') }}</label>
+                        <input type="text" id="address" name="address" value="{{ old('address', $authUser->address) }}" autocomplete="street-address" @error('address') aria-invalid="true" aria-describedby="address-error" @enderror>
+                        @error('address')
+                            <p class="account-error" id="address-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="city">{{ __('City') }}</label>
+                        <input type="text" id="city" name="city" value="{{ old('city', $authUser->city) }}" autocomplete="address-level2" @error('city') aria-invalid="true" aria-describedby="city-error" @enderror>
+                        @error('city')
+                            <p class="account-error" id="city-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="zip_code">{{ __('Zip Code') }}</label>
+                        <input type="text" id="zip_code" name="zip_code" value="{{ old('zip_code', $authUser->zip_code) }}" autocomplete="postal-code" inputmode="numeric" @error('zip_code') aria-invalid="true" aria-describedby="zip_code-error" @enderror>
+                        @error('zip_code')
+                            <p class="account-error" id="zip_code-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="state">{{ __('State') }}</label>
+                        <input type="text" id="state" name="state" value="{{ old('state', $authUser->state) }}" autocomplete="address-level1" @error('state') aria-invalid="true" aria-describedby="state-error" @enderror>
+                        @error('state')
+                            <p class="account-error" id="state-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="account-field">
+                        <label for="country">{{ __('Country') }}</label>
+                        <input type="text" id="country" name="country" value="{{ old('country', $authUser->country) }}" autocomplete="country-name" @error('country') aria-invalid="true" aria-describedby="country-error" @enderror>
+                        @error('country')
+                            <p class="account-error" id="country-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </fieldset>
+                <button type="submit" class="rafa-button rafa-button-primary">{{ __('Save my profile') }}</button>
+            </form>
         </div>
     </div>
+@endsection
 
-
-    <!--====== End Dashboard Section ======-->
+@section('script')
+    <script src="{{ asset('assets/js/rafa-account.js') }}?v=20261228"></script>
 @endsection

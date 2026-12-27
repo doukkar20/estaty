@@ -1,5 +1,5 @@
 'use strict';
 if (window.RafaCharts) {
-  window.RafaCharts.line('packagePurchaseChart', monthArr, packagePurchaseIncomesArr, 'Monthly package revenue', '#bd9140');
-  window.RafaCharts.line('userChart', monthArr, totalUsersArr, 'Registered users', '#3b8b98');
+  window.RafaCharts.monthly('packagePurchaseChart', monthArr, packagePurchaseIncomesArr, { light: '#a87b24', dark: '#c08f35' });
+  window.RafaCharts.monthly('userChart', monthArr, totalUsersArr, { light: '#00809a', dark: '#1a9aac' });
 }

@@ -52,6 +52,25 @@
                         </div>
                     </div>
 
+                    @if (auth('admin')->user()->role_id === null)
+                        <div class="row no-gutters">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="agent-edit-password">{{ __('New Password') }}</label>
+                                    <input type="password" id="agent-edit-password" class="form-control"
+                                        name="password" autocomplete="new-password" minlength="8" maxlength="72">
+                                    <p id="editErr_password" class="mt-2 mb-0 text-danger em"></p>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="agent-edit-password-confirmation">{{ __('Confirm New Password') }}</label>
+                                    <input type="password" id="agent-edit-password-confirmation" class="form-control"
+                                        name="password_confirmation" autocomplete="new-password">
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </form>
             </div>
 

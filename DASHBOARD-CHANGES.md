@@ -1,3 +1,37 @@
+# Homepage redesign, December 2026 (theme 3)
+
+- **City arcade:** eight arches, one per city photo, each linking to that city's listings with its listing count. The arch under the pointer or keyboard focus opens wider. On phones the row scrolls sideways.
+- One search form with a rent/buy switch replaces the two tabbed forms.
+- The newest listing leads, followed by four others. Signed-in customers save a listing without a page reload.
+- Property types sit beside the invitation to publish. The team, steps and projects sections are kept.
+- Files: `partials/home/*`, `rafa-front.css`, `rafa-front.js`. The arcade opens once per session and not with reduced motion.
+
+# Customer account redesign, December 2026
+
+The customer pages share one header with tabs (`frontend/user/partials/header`) and one stylesheet (`rafa-account.css`).
+
+- **Home:** saved homes, profile progress (one line of the house per completed detail), help requests, and new listings in the same cities.
+- **Saved homes:** switch between photos and a comparison of price, area and price per m². Sort, remove and undo work without a reload; without JavaScript the links still work.
+- **Motion** (`rafa-account.js`, GSAP Flip): cards travel to their new place. It is off when the visitor prefers reduced motion.
+
+Account, support and upload checks were also tightened. Deploy the controllers together with the views.
+
+# Dashboard redesign, December 2026
+
+The admin, vendor and agent home pages share one layout: the year's listings, then the work waiting for an answer, then totals.
+
+- **Street chart** (`partials/rafa-street`): one building per month, one lit window per listing. Above 18 listings in a month, each window stands for 2, 5, 10 or more, and the caption says so.
+- **Admin:** listings waiting for approval can be approved from the home page. Without JavaScript the button submits the normal form.
+- **All roles:** latest inquiries. Vendors and agents also see recent listings with their approval state.
+- **Charts** are columns instead of curves, because monthly totals have no values in between.
+- **Motion** (`rafa-overview.js`, GSAP): the street builds once per browser session, and an approved row leaves the list. Neither runs when the visitor prefers reduced motion.
+- **Type:** Readex Pro, self-hosted, covers French and Arabic.
+- `app/Support/DashboardOverview.php` supplies the data. There is no database migration.
+
+Fixed: empty-chart messages never appeared on the admin page; the admin login logo was navy on navy; the sidebar scrolled sideways; status menus in the listings table were cut off.
+
+After uploading, run `php artisan view:clear`. If an installation has never run it, `php artisan rafa:morocco` is required: without its columns, the vendor and agent home pages fail when the Moroccan market is enabled.
+
 # Dashboard redesign
 
 Admin, vendor, and agent workspaces now share a navy, gold, and teal theme with responsive overview cards, quick actions, calmer tables and forms, visible keyboard focus, a skip link, and light/dark surfaces. Existing routes, role checks, and data remain in place.

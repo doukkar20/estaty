@@ -63,15 +63,20 @@ class AgentController extends Controller
     }
     public function update(updateRequest $request)
     {
-        $agent = Agent::where('vendor_id', 0)->find($request->id);
+        $agent = Agent::where('vendor_id', 0)->findOrFail($request->id);
+        $attributes = $request->only('username', 'email');
 
-        if ($request->hasFile('image')) {
-            $imageName = UploadFile::update(public_path('assets/img/agents/'), $request->file('image'), $agent->image);
+        if ($request->filled('password') || $request->filled('password_confirmation')) {
+            abort_unless($request->user('admin')->role_id === null, 403);
+            $request->validate(['password' => 'required|string|min:8|max:72|confirmed']);
+            $attributes['password'] = Hash::make($request->input('password'));
         }
 
-        $agent->update($request->except('image') + [
-            'image' => $request->hasFile('image') ? $imageName : $agent->image
-        ]);
+        if ($request->hasFile('image')) {
+            $attributes['image'] = UploadFile::update(public_path('assets/img/agents/'), $request->file('image'), $agent->image);
+        }
+
+        $agent->update($attributes);
 
         Session::flash('success', 'Agent updated successfully!');
 
